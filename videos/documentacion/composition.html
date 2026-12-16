@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Guías de Finanzas OS</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font: 22px system-ui, sans-serif; color: #eff6ff; }
+        main { position: relative; width: 1600px; height: 900px; overflow: hidden; background: #0b1221; }
+        .scene { position: absolute; inset: 0; padding: 22px 22px 20px; display: grid; grid-template-columns: 1150px 1fr; grid-template-rows: 54px 1fr; gap: 18px; background: radial-gradient(ellipse at 94% 2%, #143452, transparent 52%), #0b1221; }
+        header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2c4355; color: #b0c3d7; font-size: 18px; }
+        .brand { color: #77eed0; font-weight: 750; }
+        .preview { position: relative; width: 1150px; aspect-ratio: 1360 / 920; align-self: center; border-radius: 16px; border: 1px solid #2c4355; overflow: hidden; background: #0a1120; }
+        .shot { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+        .shot + .shot { opacity: 0; }
+        .content { padding: 18px 10px; }
+        .module { color: #77eed0; margin: 0 0 10px; font-size: 18px; font-weight: 650; }
+        h1 { margin: 0 0 24px; font-size: 35px; letter-spacing: -0.8px; line-height: 1.12; }
+        ol { margin: 0; padding: 0; list-style: none; counter-reset: steps; display: grid; gap: 14px; }
+        li { display: flex; gap: 11px; align-items: flex-start; padding: 13px; background: #152337; border: 1px solid #2c4355; border-radius: 12px; line-height: 1.34; }
+        li::before { counter-increment: steps; content: counter(steps); flex: 0 0 28px; text-align: center; line-height: 28px; border-radius: 8px; color: #09291f; background: #77eed0; font-weight: 750; font-size: 17px; }
+        .demo { color: #b0c3d7; margin-top: 20px; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <main id="guides" data-composition-id="guides" data-start="0" data-duration="1" data-width="1600" data-height="900" data-fps="24">
+        <!-- scenes -->
+    </main>
+    <script src="./gsap.js"></script>
+    <script>
+        const timeline = gsap.timeline({ paused: true });
+        for (const scene of document.querySelectorAll('.scene')) {
+            const start = Number(scene.dataset.start);
+            const middle = start + Number(scene.dataset.duration) / 2;
+            const [first, second] = scene.querySelectorAll('li');
+            timeline.fromTo(second, { opacity: 0.43 }, { opacity: 1, duration: 0.3 }, middle);
+            timeline.to(first, { opacity: 0.54, duration: 0.3 }, middle);
+            timeline.to(scene.querySelector('.shot + .shot'), { opacity: 1, duration: 0.3 }, middle);
+        }
+        window.__timelines = { guides: timeline };
+    </script>
+</body>
+</html>

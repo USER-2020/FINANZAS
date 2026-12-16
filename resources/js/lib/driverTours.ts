@@ -18,11 +18,11 @@ export type DriverTourStep = {
 export const driverTourVersion = '2026.11.personal-finance.2';
 
 export const driverTourDefinitions: DriverTourDefinition[] = [
-    { key: 'dashboard', title: 'Dashboard', description: 'Tu punto de partida: ingresos, gastos, presupuesto usado y progreso de ahorro.', route: '/dashboard' },
+    { key: 'dashboard', title: 'Dashboard', description: 'Revisa qué pagos vencen pronto, registra un gasto y consulta tu presupuesto.', route: '/dashboard' },
     { key: 'financial-movements', title: 'Movimientos', description: 'Registra cada ingreso y gasto para construir una fotografía real de tu dinero.', route: '/financial-movements' },
     { key: 'budgets', title: 'Presupuestos', description: 'Define límites por periodo y detecta antes cuándo una categoría empieza a salirse de control.', route: '/budgets' },
     { key: 'savings-goals', title: 'Metas de ahorro', description: 'Convierte planes concretos en objetivos medibles: fondo de emergencia, viaje o compra.', route: '/savings-goals' },
-    { key: 'recurring-transactions', title: 'Recurrentes', description: 'Anticipa arriendos, suscripciones, nómina y otros movimientos que se repiten.', route: '/recurring-transactions' },
+    { key: 'recurring-transactions', title: 'Recurrentes', description: 'Consulta cuándo vencen tus pagos y confirma cada movimiento para actualizar la próxima fecha.', route: '/recurring-transactions' },
     { key: 'categories', title: 'Categorías', description: 'Usa un lenguaje personal para ordenar tus gastos e ingresos.', route: '/categories' },
     { key: 'reports', title: 'Reportes', description: 'Revisa periodos y convierte tu historial financiero en decisiones.', route: '/reports' },
     { key: 'cash-counter', title: 'Contar efectivo', description: 'Cuenta billetes por denominación y conoce cuánto efectivo tienes disponible.', route: '/cash-counter' },

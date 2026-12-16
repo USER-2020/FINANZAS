@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Support\Navigation;
+use App\Support\FirstRecords;
+use App\Services\PersonalFinance\FinanceInbox;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,6 +40,11 @@ class HandleInertiaRequests extends Middleware
                     : null,
                 'navigation' => fn () => Navigation::forUser($request->user()),
             ],
+            'notifications' => fn () => FinanceInbox::for($request->user()),
+            'firstRecords' => fn () => $request->routeIs('dashboard') || $request->boolean('onboarding')
+                ? FirstRecords::pending($request->user())
+                : [],
+            'firstRecordsClosed' => fn () => (bool) $request->session()->get('firstRecordsClosed'),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

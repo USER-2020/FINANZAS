@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Bell, BellRing, CalendarDays, Check, CircleAlert, SlidersHorizontal, Sparkles, UsersRound } from 'lucide-react';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/Components/ui/dialog';
 import { Button } from '@/Components/ui/button';
@@ -14,6 +14,7 @@ export type AppNotification = {
     priority?: 'normal' | 'high' | 'urgent';
     read_at?: string | null;
     created_at?: string;
+    url?: string;
 };
 
 type NotificationFilter = 'all' | 'unread' | 'priority';
@@ -38,17 +39,11 @@ function relativeTime(value?: string): string {
 }
 
 export function NotificationCenter() {
-    const { props } = usePage<PageProps & { notifications?: AppNotification[] }>();
-    const serverNotifications = props.notifications ?? [];
+    const { props } = usePage<PageProps & { notifications?: { unread: number; items: AppNotification[] } }>();
+    const notifications = props.notifications?.items ?? [];
+    const unreadCount = props.notifications?.unread ?? 0;
     const [open, setOpen] = useState(false);
     const [filter, setFilter] = useState<NotificationFilter>('all');
-    const [readIds, setReadIds] = useState<string[]>([]);
-
-    const notifications = useMemo(
-        () => serverNotifications.map((notification) => ({ ...notification, read_at: notification.read_at || (readIds.includes(notification.id) ? new Date().toISOString() : null) })),
-        [serverNotifications, readIds],
-    );
-    const unreadCount = notifications.filter((notification) => !notification.read_at).length;
     const urgentCount = notifications.filter((notification) => notification.priority === 'urgent' || notification.priority === 'high').length;
     const pendingCount = notifications.filter((notification) => notification.priority === 'high' || notification.priority === 'urgent').length;
 
@@ -59,7 +54,7 @@ export function NotificationCenter() {
     });
 
     function markAllAsRead() {
-        setReadIds(notifications.map((notification) => notification.id));
+        router.patch(route('notifications.read-all'), {}, { preserveScroll: true });
     }
 
     return (
@@ -81,9 +76,13 @@ export function NotificationCenter() {
                                 <DialogTitle className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Centro de notificaciones</DialogTitle>
                                 <DialogDescription className="mt-1 text-base text-slate-400">Actividad de tu ecosistema financiero</DialogDescription>
                             </div>
-                            <Button type="button" variant="ghost" size="icon" aria-label="Configurar notificaciones" className="ml-auto hidden shrink-0 text-slate-400 hover:bg-white/10 hover:text-white sm:inline-flex">
-                                <SlidersHorizontal className="h-5 w-5" />
-                            </Button>
+                            {!props.auth.user?.roles?.some((role) => role.name === 'super_admin') && (
+                                <Button asChild variant="ghost" size="icon" className="ml-auto shrink-0 text-slate-400 hover:bg-white/10 hover:text-white">
+                                    <Link href="/profile#notificaciones" aria-label="Configurar notificaciones" onClick={() => setOpen(false)}>
+                                        <SlidersHorizontal className="h-5 w-5" />
+                                    </Link>
+                                </Button>
+                            )}
                         </div>
                     </DialogHeader>
 
@@ -114,7 +113,7 @@ export function NotificationCenter() {
                         </div>
 
                         <div className="mt-6 flex items-center justify-between">
-                            <p className="text-sm font-medium uppercase tracking-[0.12em] text-slate-400">Hoy</p>
+                            <p className="text-sm font-medium uppercase tracking-[0.12em] text-slate-400">Actividad reciente</p>
                             <Button type="button" variant="ghost" size="sm" onClick={markAllAsRead} disabled={!unreadCount} className="rounded-full bg-[#292c32] px-4 text-slate-200 hover:bg-white/10">
                                 <Check className="h-4 w-4" /> Marcar leídas
                             </Button>
@@ -125,17 +124,30 @@ export function NotificationCenter() {
                                 <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-12 text-center">
                                     <Bell className="mx-auto h-8 w-8 text-slate-500" />
                                     <p className="mt-3 font-medium text-slate-200">No tienes notificaciones</p>
-                                    <p className="mt-1 text-sm text-slate-500">Aquí aparecerán alertas de presupuestos, ahorro y movimientos.</p>
+                                    <p className="mt-1 text-sm text-slate-500">Aquí aparecerán avisos de vencimientos y presupuestos.</p>
                                 </div>
                             ) : filteredNotifications.map((notification) => {
                                 const source = sourceStyles[notification.source ?? 'system'] ?? sourceStyles.system;
                                 const Icon = source.icon;
                                 const isUnread = !notification.read_at;
                                 return (
-                                    <button key={notification.id} type="button" onClick={() => setReadIds((current) => [...new Set([...current, notification.id])])} className={cn('relative flex w-full items-start gap-4 rounded-2xl bg-[#25282e] p-5 text-left transition hover:bg-[#2b2e35]', isUnread && 'ring-2 ring-cyan-400')}>
+                                    <button key={notification.id} type="button" onClick={() => {
+                                        function openNotification() {
+                                            if (notification.url) {
+                                                setOpen(false);
+                                                router.visit(notification.url);
+                                            }
+                                        }
+
+                                        if (isUnread) {
+                                            router.patch(route('notifications.read', notification.id), {}, { preserveScroll: true, onSuccess: openNotification });
+                                        } else {
+                                            openNotification();
+                                        }
+                                    }} className={cn('relative flex w-full items-start gap-4 rounded-2xl bg-[#25282e] p-5 text-left transition hover:bg-[#2b2e35]', isUnread && 'ring-2 ring-cyan-400')}>
                                         <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl', source.background, source.color)}><Icon className="h-6 w-6" /></span>
                                         <span className="min-w-0 flex-1">
-                                            <span className={cn('block text-sm font-semibold', source.color)}>{notification.source ?? 'Finanzas OS'}</span>
+                                            <span className={cn('block text-sm font-semibold', source.color)}>{notification.source === 'recurring' ? 'Vencimientos' : notification.source === 'budget' ? 'Presupuestos' : 'Finanzas OS'}</span>
                                             <span className="mt-2 block text-base font-semibold text-white">{notification.title}</span>
                                             <span className="mt-1 block text-sm text-slate-400">{notification.message}</span>
                                             {notification.priority && notification.priority !== 'normal' && <span className="mt-2 block text-sm font-medium text-orange-300">Requiere revisión</span>}

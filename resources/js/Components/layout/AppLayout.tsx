@@ -1,7 +1,7 @@
 import { PropsWithChildren } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { BarChart3, Banknote, BriefcaseBusiness, Building2, ChevronUp, Clapperboard, FileScan, LayoutDashboard, LogOut, Menu, Package, Settings, ShieldCheck, UserCircle, Users, WalletCards, Warehouse, Target, PiggyBank, RefreshCw, Tags } from 'lucide-react';
+import { BarChart3, Banknote, BookOpen, BriefcaseBusiness, Building2, ChevronUp, Clapperboard, FileScan, LayoutDashboard, LogOut, Menu, Package, Settings, ShieldCheck, UserCircle, Users, WalletCards, Warehouse, Target, PiggyBank, RefreshCw, Tags } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Avatar, AvatarFallback } from '@/Components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/Components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { NavigationItem, PageProps, User } from '@/types';
 import { DriverTourLauncher } from '@/Components/guidance/DriverTourLauncher';
+import { FirstRecordsDialog } from '@/Components/guidance/FirstRecordsDialog';
 import { NotificationCenter } from '@/Components/notifications/NotificationCenter';
 
 const iconMap = {
@@ -48,7 +49,19 @@ function SidebarContent({ user }: { user: User }) {
                         <p className="text-[0.68rem] uppercase tracking-[0.16em] text-emerald-300/75">Control financiero</p>
                     </div>
                 </div>
-                <p className="mt-5 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2 text-xs text-muted-foreground">{isSuperAdmin ? 'Control central' : user.client?.name ?? 'Operación multi-tenant'}</p>
+                <div
+                    className="mt-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.025] px-3.5 py-3 shadow-inner shadow-white/[0.02]"
+                    title={isSuperAdmin ? 'Control central' : user.client?.name ?? 'Operación multi-tenant'}
+                    aria-label={`Espacio activo: ${isSuperAdmin ? 'Control central' : user.client?.name ?? 'Operación multi-tenant'}`}
+                >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-300">
+                        <Building2 className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                        <span className="block text-[0.62rem] font-medium uppercase tracking-[0.16em] text-slate-400">Espacio activo</span>
+                        <span className="mt-0.5 block truncate text-sm font-medium text-slate-100">{isSuperAdmin ? 'Control central' : user.client?.name ?? 'Operación multi-tenant'}</span>
+                    </span>
+                </div>
             </div>
             <Separator />
             {!isSuperAdmin && (
@@ -68,7 +81,7 @@ function SidebarContent({ user }: { user: User }) {
                     </Link>
                 </div>
             )}
-            <nav className="flex-1 space-y-1 p-3">
+            <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
                 {navItems.map((item) => (
                     <Link key={item.label} href={item.href} data-tour={`menu:${item.key}`} className={cn('group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-white/[0.06] hover:text-white', currentPath === item.href && 'bg-emerald-400/10 text-emerald-200 shadow-[inset_3px_0_0_#34d399]')}>
                         {(() => {
@@ -78,6 +91,10 @@ function SidebarContent({ user }: { user: User }) {
                         {item.label}
                     </Link>
                 ))}
+                <Link href={route('documentation')} aria-current={route().current('documentation') ? 'page' : undefined} className={cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-white/[0.06] hover:text-white', route().current('documentation') && 'bg-emerald-400/10 text-emerald-200 shadow-[inset_3px_0_0_#34d399]')}>
+                    <BookOpen className="h-4 w-4" />
+                    Documentación
+                </Link>
             </nav>
             <div className="p-3">
                 <DropdownMenu>
@@ -151,6 +168,7 @@ export function AppLayout({ user, children }: PropsWithChildren<{ user: User }>)
 
     return (
         <div className="min-h-screen">
+            {route().current('dashboard') && <FirstRecordsDialog />}
             <aside className="fixed inset-y-0 left-0 hidden w-72 border-r border-white/[0.08] bg-slate-950/55 backdrop-blur-2xl lg:block">
                 <SidebarContent user={user} />
             </aside>
@@ -174,7 +192,7 @@ export function AppLayout({ user, children }: PropsWithChildren<{ user: User }>)
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
-                            <DriverTourLauncher />
+                            {!route().current('documentation') && <DriverTourLauncher />}
                             <NotificationCenter />
                             <UserMenu user={user} />
                         </div>

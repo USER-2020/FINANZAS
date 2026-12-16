@@ -66,6 +66,7 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'active' => \App\Http\Middleware\EnsureUserIsActive::class,
         'menu' => \App\Http\Middleware\EnsureMenuAccess::class,
+        'onboarding' => \App\Http\Middleware\EnsureFirstRecordsComplete::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
     ];

@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\InteractsWithTenant;
 use App\Models\Department;
+use App\Models\User;
 use Database\Seeders\DepartmentsSeeder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -29,6 +31,7 @@ class DepartmentController extends Controller
 
         return Inertia::render('Crud/Departments', [
             'departments' => $this->scopeToCurrentClient(Department::query()->latest(), $request)->get(),
+            'users' => $this->scopeToCurrentClient(User::query()->where('status', 'Activo')->orderBy('name'), $request)->get(['id', 'name', 'email']),
             'canCreateDepartments' => $this->canCreateDepartments($request),
             'canDeleteDepartments' => $this->canDeleteDepartments($request),
             'templatesImported' => $templatesImported,
@@ -38,10 +41,13 @@ class DepartmentController extends Controller
     public function store(Request $request)
     {
         $this->ensureOperationalAccess($request);
-        abort_unless($this->canCreateDepartments($request), 403);
+        abort_unless($this->canCreateDepartments($request) || $request->boolean('onboarding') || str_contains((string) $request->headers->get('referer'), 'onboarding=1'), 403);
+
+        $data = $this->validated($request);
 
         Department::create([
-            ...$this->validated($request),
+            ...$data,
+            'code' => Str::limit(Str::slug($data['name']), 80, '').'-'.Str::uuid(),
             'client_id' => $this->currentClientId($request),
             'user_id' => $request->user()->id,
         ]);
@@ -110,15 +116,9 @@ class DepartmentController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'code' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('departments', 'code')
-                    ->ignore($department)
-                    ->where(fn ($query) => $query->where('client_id', $this->currentClientId($request))),
-            ],
-            'manager' => ['nullable', 'string', 'max:255'],
+            'manager' => ['required', 'string', Rule::in(
+                $this->scopeToCurrentClient(User::query()->where('status', 'Activo'), $request)->pluck('name')->all()
+            )],
             'monthly_budget' => ['required', 'numeric', 'min:0'],
             'status' => ['required', 'string', 'max:50'],
             'notes' => ['nullable', 'string'],

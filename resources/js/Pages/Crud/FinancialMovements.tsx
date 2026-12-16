@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { endOfMonth, endOfWeek, endOfYear, isWithinInterval, parseISO, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
+import { format, endOfMonth, endOfWeek, endOfYear, isWithinInterval, parseISO, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
 import ResourceIndex, { ResourceColumn, ResourceField, ResourceRow } from './ResourceIndex';
 import { DataTableFilters } from '@/Components/data-table/DataTableFilters';
 import { DateTimePicker } from '@/Components/shared/DateTimePicker';
@@ -29,7 +29,10 @@ export default function FinancialMovements({ auth, movements, departments, categ
     const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('all');
     const [dateFrom, setDateFrom] = useState('');
     const [dateTo, setDateTo] = useState('');
-    const openScannerFromMenu = new URLSearchParams(window.location.search).get('scan') === '1';
+    const query = new URLSearchParams(window.location.search);
+    const openScannerFromMenu = query.get('scan') === '1';
+    const quickExpense = query.get('create') === '1' && query.get('type') === 'Gasto';
+    const today = format(new Date(), 'yyyy-MM-dd');
 
     const departmentOptions = departments.map((department) => ({ label: department.name, value: String(department.id) }));
     const categoryOptions = categories.map((category) => ({ label: category.name, value: String(category.id) }));
@@ -37,12 +40,12 @@ export default function FinancialMovements({ auth, movements, departments, categ
 
     const fields: ResourceField[] = [
         { name: 'concept', label: 'Concepto', required: true },
-        { name: 'category_id', label: 'Categoría', type: 'select', options: categoryOptions },
-        { name: 'department_id', label: 'Departamento', type: 'select', options: departmentOptions },
-        { name: 'type', label: 'Tipo', type: 'select', required: true, defaultValue: 'Ingreso', options: ['Ingreso', 'Gasto'].map((value) => ({ label: value, value })) },
+        { name: 'category_id', label: 'Categoría', type: 'select', required: new URLSearchParams(window.location.search).get('onboarding') === '1', options: categoryOptions },
+        { name: 'department_id', label: 'Departamento', type: 'select', required: new URLSearchParams(window.location.search).get('onboarding') === '1', options: departmentOptions },
+        { name: 'type', label: 'Tipo', type: 'select', required: true, defaultValue: quickExpense ? 'Gasto' : 'Ingreso', options: ['Ingreso', 'Gasto'].map((value) => ({ label: value, value })) },
         { name: 'amount', label: 'Valor', type: 'number', required: true },
-        { name: 'movement_date', label: 'Fecha', type: 'date', required: true },
-        { name: 'status', label: 'Estado', type: 'select', required: true, options: statuses.map((value) => ({ label: value, value })) },
+        { name: 'movement_date', label: 'Fecha', type: 'date', required: true, defaultValue: quickExpense ? today : undefined },
+        { name: 'status', label: 'Estado', type: 'select', required: true, defaultValue: quickExpense ? 'Pagado' : undefined, options: statuses.map((value) => ({ label: value, value })) },
         { name: 'payment_method', label: 'Medio de pago', type: 'select', options: paymentMethodOptions },
         { name: 'account', label: 'Cuenta o billetera' },
         { name: 'image', label: 'Imagen', type: 'file', accept: 'image/*', previewKey: 'image_url' },
@@ -153,6 +156,18 @@ export default function FinancialMovements({ auth, movements, departments, categ
             storeUrl="/financial-movements"
             resourceUrl="/financial-movements"
             searchPlaceholder="Buscar movimientos..."
+            repeatValues={(row) => ({
+                concept: row.concept,
+                category_id: row.category_id ? String(row.category_id) : '',
+                department_id: row.department_id ? String(row.department_id) : '',
+                type: row.type,
+                amount: String(row.amount),
+                movement_date: today,
+                status: row.type === 'Gasto' ? 'Pagado' : 'Aprobado',
+                payment_method: paymentMethods.some((method) => method.code === row.payment_method) ? row.payment_method : '',
+                account: row.account ?? '',
+                description: row.description ?? '',
+            })}
             headerActions={<InvoiceScanner categories={categories} initialOpen={openScannerFromMenu} />}
             tableToolbar={tableToolbar}
         />

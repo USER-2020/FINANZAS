@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\InteractsWithTenant;
+use App\Mail\UserWelcomeMail;
 use App\Models\Client;
 use App\Models\Department;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Role;
@@ -52,6 +54,7 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request);
+        $plainPassword = $data['password'];
         $departmentIds = $data['department_ids'] ?? [];
         $role = $data['role'];
 
@@ -72,7 +75,27 @@ class UserController extends Controller
         $user->departments()->sync($departmentIds);
         $user->syncRoles([$role]);
 
-        return back()->with('success', 'Usuario creado.');
+        $mailSent = true;
+
+        try {
+            $user->load('client');
+            Mail::to($user->email)->send(new UserWelcomeMail(
+                $user,
+                $user->client,
+                $this->roleLabel($role),
+                $plainPassword,
+            ));
+        } catch (\Throwable $exception) {
+            report($exception);
+            $mailSent = false;
+        }
+
+        return back()->with(
+            'success',
+            $mailSent
+                ? 'Usuario creado. Correo de bienvenida enviado.'
+                : 'Usuario creado. No se pudo enviar el correo de bienvenida.',
+        );
     }
 
     public function update(Request $request, User $user)
@@ -152,6 +175,16 @@ class UserController extends Controller
         }
 
         return [];
+    }
+
+    private function roleLabel(string $role): string
+    {
+        return match ($role) {
+            'admin' => 'Administrador',
+            'contador' => 'Contador',
+            'jefe_departamento' => 'Jefe de departamento',
+            default => $role,
+        };
     }
 
     private function ensureManageableUser(Request $request, User $user): void

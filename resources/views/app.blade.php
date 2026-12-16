@@ -7,8 +7,8 @@
             $appName = config('app.name', 'Finanzas OS');
             $seoTitle = $appName . ' | Ordena tu dinero y toma mejores decisiones';
             $seoDescription = 'Finanzas OS te ayuda a registrar movimientos, organizar gastos, controlar presupuestos y avanzar hacia tus metas de ahorro desde un solo lugar.';
-            $seoKeywords = 'finanzas personales, control de gastos, presupuesto personal, metas de ahorro, movimientos financieros, Finanzas OS, dinero, ahorro';
-            $assetVersion = '2026.11.07.2';
+            $seoKeywords = 'finanzas personales Colombia, control de gastos, presupuesto personal, metas de ahorro, gastos recurrentes, recordatorios de pagos, Finanzas OS';
+            $assetVersion = '2026.12.16.1';
             $seoImage = asset('pwa/og-image.png').'?v='.$assetVersion;
             $currentUrl = url()->current();
             $geoRegion = 'CO-DC';
@@ -55,6 +55,8 @@
                             'Presupuestos y categorías personales',
                             'Metas de ahorro y movimientos recurrentes',
                             'Lectura de facturas con OCR',
+                            'Recordatorios de pagos recurrentes y fechas de vencimiento',
+                            'Alertas de presupuesto y resumen financiero por correo',
                         ],
                         'publisher' => [
                             '@id' => config('app.url') . '#organization',

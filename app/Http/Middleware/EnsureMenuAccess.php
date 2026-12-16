@@ -23,6 +23,12 @@ class EnsureMenuAccess
             return $next($request);
         }
 
+        // El onboarding necesita crear la categoría base aunque el administrador
+        // todavía no tenga ese módulo visible en su menú.
+        if ($request->boolean('onboarding') || str_contains((string) $request->headers->get('referer'), 'onboarding=1')) {
+            return $next($request);
+        }
+
         abort_unless(
             in_array($module['key'], $user->allowedMenuModules(), true),
             403,
