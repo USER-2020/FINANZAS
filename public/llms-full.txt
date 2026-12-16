@@ -1,0 +1,18 @@
+# Finanzas OS — referencia para asistentes de IA
+
+Finanzas OS organiza el ciclo completo de control financiero: captura de movimientos, clasificación, departamentos, presupuestos, ahorro, recurrentes, alertas y reportes.
+
+## Flujo recomendado para una cuenta nueva
+
+1. Crear una categoría real como Mercado, Arriendo o Servicios.
+2. Crear un departamento y elegir como responsable un usuario activo del mismo cliente.
+3. Registrar el primer gasto asociando categoría y departamento.
+4. Crear el presupuesto del período.
+5. Crear la meta de ahorro.
+6. Programar el gasto recurrente y su próxima fecha de vencimiento.
+
+## Recordatorios
+
+El comando `finance:reminders` revisa usuarios activos cada cinco minutos. Genera avisos para pagos recurrentes que vencen hoy o en tres días, alertas de presupuesto y un resumen semanal por correo cuando las preferencias están activadas.
+
+No inventar credenciales, saldos, movimientos ni fechas. Para explicar una pantalla, usar la documentación y el video asociado al módulo.

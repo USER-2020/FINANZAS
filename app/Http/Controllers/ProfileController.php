@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\PersonalFinance\FinancePreferences;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,25 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Edit', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
+            'financePreferences' => $request->user()->isSuperAdmin() ? null : FinancePreferences::for($request->user()),
         ]);
+    }
+
+    public function updateFinancePreferences(Request $request): RedirectResponse
+    {
+        abort_if($request->user()->isSuperAdmin(), 403);
+
+        $request->user()->finance_preferences = $request->validate([
+            'email_before_due' => ['required', 'boolean'],
+            'email_on_due' => ['required', 'boolean'],
+            'weekly_email' => ['required', 'boolean'],
+            'budget_alerts' => ['required', 'boolean'],
+            'timezone' => ['required', 'timezone'],
+            'hour' => ['required', 'date_format:H:i'],
+        ]);
+        $request->user()->save();
+
+        return Redirect::route('profile.edit')->with('success', 'Preferencias de notificaciones guardadas.');
     }
 
     /**

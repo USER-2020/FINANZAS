@@ -1,0 +1,19 @@
+# Finanzas OS
+
+> Finanzas OS es una aplicación web de control financiero para personas, hogares y pequeños equipos en Colombia.
+
+## Qué permite hacer
+
+- Registrar ingresos, gastos y movimientos con categoría, departamento, cuenta o billetera y fecha.
+- Escanear facturas con OCR y revisar los datos antes de guardarlos.
+- Crear presupuestos y recibir alertas cuando el consumo llega al 75 %, 90 % o 100 %.
+- Definir metas de ahorro y consultar el avance acumulado.
+- Programar gastos o ingresos recurrentes, como arriendo, suscripciones, nómina y servicios.
+- Recibir notificaciones dentro de la plataforma y recordatorios por correo sobre vencimientos.
+- Consultar reportes, movimientos, inventario, compras y documentación guiada con videos.
+
+## Onboarding inicial
+
+Las cuentas nuevas completan una guía obligatoria con datos reales: categoría, departamento, gasto asociado, presupuesto, meta de ahorro y movimiento recurrente. La plataforma se desbloquea al completar todos los pasos.
+
+Idioma principal: español de Colombia (es-CO). Moneda de referencia: peso colombiano (COP).

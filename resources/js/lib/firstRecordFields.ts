@@ -1,0 +1,72 @@
+import type { FirstRecordStep } from '@/types';
+
+type FieldHelp = Record<string, string>;
+
+export const firstRecordFields: Record<FirstRecordStep, FieldHelp> = {
+    categories: {
+        name: 'Usa un nombre que describa qué agrupas, como Mercado, Vivienda o Transporte.',
+        type: 'Elige Gasto para clasificar el pago que vas a registrar a continuación.',
+        color: 'Elige un color para reconocer esta categoría o conserva el sugerido.',
+        status: 'Deja la categoría activa para usarla en tus movimientos.',
+        notes: 'Puedes indicar qué compras o pagos pertenecen a esta categoría.',
+    },
+    departments: {
+        name: 'Identifica el área que usará el presupuesto, como Hogar u Operación. El código se genera al guardar.',
+        manager: 'Selecciona a la persona responsable entre los usuarios activos de este cliente.',
+        monthly_budget: 'Escribe cuánto puede gastar esta área en un mes.',
+        status: 'Selecciona Activo si el departamento ya está en uso.',
+        notes: 'Puedes anotar para qué se usa el departamento.',
+    },
+    'financial-movements': {
+        concept: 'Describe el pago concreto, como Arriendo de diciembre o Compra del supermercado.',
+        category_id: 'Elige la categoría que agrupa ese gasto, por ejemplo Vivienda para el arriendo.',
+        department_id: 'Selecciona el área a la que corresponde el gasto, por ejemplo Hogar.',
+        type: 'Selecciona Gasto para registrar una salida de dinero.',
+        amount: 'Escribe el valor real que pagaste o tienes por pagar.',
+        movement_date: 'Selecciona la fecha en la que ocurrió el movimiento.',
+        status: 'Elige Pagado si el dinero ya salió o Pendiente si aún debes pagarlo.',
+        payment_method: 'Indica cómo pagaste, por ejemplo por transferencia o en efectivo.',
+        account: 'Anota de dónde salió el dinero, como Cuenta de ahorros o Nequi.',
+        image: 'Puedes adjuntar el comprobante del pago.',
+        description: 'Añade un detalle que te ayude a identificar el gasto después.',
+    },
+    budgets: {
+        name: 'Dale un nombre al límite que quieres controlar, como Mercado del mes.',
+        category_id: 'Elige una categoría si quieres controlar únicamente sus gastos.',
+        amount: 'Indica el máximo que planeas gastar en cada periodo.',
+        period: 'Elige si el límite se calcula cada semana, mes o año.',
+        start_date: 'Selecciona desde cuándo se deben contar los gastos.',
+        end_date: 'Agrega una fecha de cierre si quieres que el presupuesto termine.',
+        status: 'Selecciona Activo para empezar a hacer seguimiento al límite.',
+    },
+    'savings-goals': {
+        name: 'Describe lo que quieres lograr, como un fondo de emergencia.',
+        target_amount: 'Escribe el total que quieres reunir.',
+        current_amount: 'Registra cuánto tienes ahorrado para esta meta. Puedes empezar en cero.',
+        target_date: 'Si tienes una fecha en mente, selecciona cuándo quieres alcanzar la meta.',
+        status: 'Elige Activa si todavía estás reuniendo el dinero.',
+        notes: 'Puedes anotar tu plan de ahorro o la razón de la meta.',
+    },
+    'recurring-transactions': {
+        concept: 'Nombra el ingreso o pago que se repite, como Arriendo o Suscripción.',
+        type: 'Elige Gasto si debes pagar o Ingreso si esperas recibir dinero.',
+        amount: 'Indica el valor que esperas en cada vencimiento.',
+        frequency: 'Elige cada cuánto se repite el movimiento.',
+        next_date: 'Selecciona cuándo vence la próxima cuota o cuándo esperas el próximo ingreso.',
+        category_id: 'Elige la categoría con la que quieres clasificar este movimiento.',
+        account: 'Puedes indicar la cuenta, billetera o medio que usas habitualmente.',
+        status: 'Deja el recurrente activo para que aparezca entre tus vencimientos.',
+        notes: 'Puedes anotar una referencia para reconocer el próximo pago.',
+    },
+    clients: {
+        name: 'Escribe el nombre del espacio financiero que vas a crear.',
+        slug: 'Revisa el identificador sugerido a partir del nombre.',
+        contact_phone: 'Puedes indicar un teléfono de contacto del cliente.',
+        contact_email: 'Puedes indicar un correo de contacto del cliente.',
+        admin_name: 'Escribe el nombre de quien administrará el espacio.',
+        admin_email: 'Indica el correo que usará el administrador para iniciar sesión.',
+        admin_password: 'Define la contraseña inicial de acuerdo con los requisitos del formulario.',
+        status: 'Elige el estado con el que quedará registrado el cliente.',
+        notes: 'Puedes anotar información que ayude a identificar este cliente.',
+    },
+};

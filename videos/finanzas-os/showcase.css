@@ -1,0 +1,64 @@
+#root {
+    position: relative;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    color: #eff8fb;
+    font-family: Inter, sans-serif;
+    background:
+        radial-gradient(ellipse at 76% 55%, #16464a 0%, transparent 53%),
+        linear-gradient(135deg, #091e32, #070e1d 72%);
+}
+
+#brand, .disclosure {
+    position: absolute;
+    z-index: 2;
+    left: 192px;
+}
+
+#brand {
+    top: 108px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 29px;
+    font-weight: 700;
+}
+
+#brand img { width: 58px; height: 58px; border-radius: 15px; }
+.disclosure { bottom: 108px; color: #b8ceda; font-size: 22px; }
+.scene { position: absolute; inset: 0; }
+
+.scene-layout {
+    display: grid;
+    grid-template-columns: 1fr 720px;
+    align-items: center;
+    gap: 54px;
+    height: 100%;
+    padding: 178px 192px 155px;
+}
+
+.scene h1, .scene h2 {
+    font-size: 82px;
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -4px;
+}
+
+.scene em { display: inline-block; color: #77f4d1; font-style: normal; }
+.demo .brand-card { background: #0e1c2e; border-color: #30495a; padding: 15px; }
+.demo h3 { font-size: 29px; }
+.demo label { display: grid; gap: 9px; font-size: 23px; }
+.demo input { height: 62px; font-size: 23px; }
+.demo .remember { display: flex; align-items: center; gap: 12px; }
+.demo .remember button { width: 22px; height: 22px; }
+.fields, .budget-list { display: grid; gap: 24px; }
+.entry-button { height: 58px; font-size: 23px; }
+.access-icon { width: 36px; height: 36px; color: #77f4d1; margin-bottom: 18px; }
+.metric-grid { display: grid; gap: 19px; }
+.metric-grid > div { opacity: 1 !important; transform: none !important; }
+.metric-grid span { font-size: 35px; }
+.budget-list { gap: 32px; }
+.budget-list [role="progressbar"] { height: 14px; }
+.budget-list [role="progressbar"] > div { transition: none; }
+.budget-list span { font-size: 23px; }

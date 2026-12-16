@@ -32,18 +32,23 @@ function startDriverTour(tourKey: string) {
 }
 
 export function DriverTourLauncher() {
-    const { auth, tourCompletions = [] } = usePage<PageProps>().props;
+    const { props: { auth, tourCompletions = [], firstRecords = [], firstRecordsClosed }, url } = usePage<PageProps>();
+    const params = new URLSearchParams(url.split('?')[1]);
+    const opensDialog = params.get('create') === '1' || params.get('scan') === '1' || params.has('payment');
+    const onboarding = route().current('dashboard') && (firstRecords.length > 0 || firstRecordsClosed);
     const currentTourKey = currentDriverTourKey();
     const completionId = `${currentTourKey}:${driverTourVersion}`;
     const hasCompletedCurrentTour = tourCompletions.some((completion) => `${completion.tour_key}:${completion.version}` === completionId);
     const launch = useCallback(() => startDriverTour(currentTourKey), [currentTourKey]);
 
     useEffect(() => {
-        if (hasCompletedCurrentTour) return;
+        if (hasCompletedCurrentTour || opensDialog || onboarding) return;
 
-        const timer = window.setTimeout(launch, 700);
+        const timer = window.setTimeout(() => {
+            if (!document.querySelector('[role="dialog"][data-state="open"]')) launch();
+        }, 700);
         return () => window.clearTimeout(timer);
-    }, [hasCompletedCurrentTour, launch, auth.user.id]);
+    }, [hasCompletedCurrentTour, opensDialog, onboarding, launch, auth.user.id]);
 
     return (
         <Button type="button" variant="ghost" size="icon" onClick={launch} aria-label="Ver guía de este módulo" title="Ver guía de este módulo">

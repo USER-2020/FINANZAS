@@ -6,7 +6,7 @@ type Props = PageProps<{ categories: ResourceRow[] }>;
 const fields: ResourceField[] = [
     { name: 'name', label: 'Nombre', required: true },
     { name: 'type', label: 'Tipo', type: 'select', required: true, defaultValue: 'Gasto', options: ['Ingreso', 'Gasto'].map((value) => ({ label: value, value })) },
-    { name: 'color', label: 'Color', required: true, defaultValue: '#34d399' },
+    { name: 'color', label: 'Color', type: 'color', required: true, defaultValue: '#34d399' },
     { name: 'status', label: 'Estado', type: 'select', required: true, defaultValue: 'Activo', options: ['Activo', 'Inactivo'].map((value) => ({ label: value, value })) },
     { name: 'notes', label: 'Notas', type: 'textarea' },
 ];

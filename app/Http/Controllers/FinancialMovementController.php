@@ -130,8 +130,14 @@ class FinancialMovementController extends Controller
         $departmentIds = $this->tenantDepartments($request)->pluck('id')->all();
 
         return $request->validate([
-            'department_id' => ['nullable', Rule::in($departmentIds)],
-            'category_id' => ['nullable', Rule::exists('personal_categories', 'id')->where(fn ($query) => $query->where('client_id', $this->currentClientId($request))->where('user_id', $request->user()->id))],
+            'department_id' => [$request->boolean('onboarding') ? 'required' : 'nullable', Rule::in($departmentIds)],
+            'category_id' => [
+                $request->boolean('onboarding') ? 'required' : 'nullable',
+                Rule::exists('personal_categories', 'id')->where(fn ($query) => $query
+                    ->where('client_id', $this->currentClientId($request))
+                    ->where('user_id', $request->user()->id)
+                    ->where('type', 'Gasto')),
+            ],
             'concept' => ['required', 'string', 'max:255'],
             'merchant_name' => ['nullable', 'string', 'max:255'],
             'invoice_number' => ['nullable', 'string', 'max:120'],

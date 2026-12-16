@@ -1,0 +1,74 @@
+[
+  {"id":"inicio","group":"Primeros pasos","title":"Acceso y primeros pasos","summary":"Inicia sesión, recupera tu acceso y conoce la guía de primeros registros.","flows":[
+    ["Iniciar sesión","Abre Finanzas OS e ingresa el correo y la contraseña de tu cuenta.","Accede al panel de tu perfil. Si se solicita, verifica tu correo desde el enlace recibido."],
+    ["Recuperar contraseña","En el acceso, elige ¿Olvidaste tu contraseña? y escribe el correo de la cuenta.","Abre el enlace de recuperación recibido y guarda una contraseña nueva."],
+    ["Seguir la guía de primeros registros","Pulsa Empezar guía. La flecha señala dónde escribir o qué opción elegir en cada formulario.","Usa Siguiente campo para revisar valores sugeridos y Guardar y continuar para abrir el siguiente registro pendiente."]]},
+  {"id":"dashboard","module":"dashboard","scope":"tenant","group":"Finanzas","title":"Dashboard financiero","href":"/dashboard","summary":"Consulta el saldo, los movimientos y los vencimientos de tu espacio.","flows":[
+    ["Revisar tu balance","Elige el período o introduce un rango personalizado.","Revisa ingresos, gastos, saldo, flujo de caja y movimientos recientes del período."],
+    ["Consultar vencimientos","Ubica los pagos pendientes en el Dashboard.","Abre el pago para revisar o confirmar el vencimiento en Recurrentes si tienes acceso."]]},
+  {"id":"movimientos","module":"financial-movements","scope":"tenant","group":"Finanzas","title":"Movimientos","href":"/financial-movements","summary":"Registra y administra ingresos y gastos.","flows":[
+    ["Registrar un movimiento","Selecciona Nuevo e indica concepto, tipo, valor, fecha y estado.","Añade categoría, medio de pago o comprobante cuando corresponda y guarda."],
+    ["Buscar y filtrar","Escribe el concepto en el buscador o filtra por período y fechas.","Selecciona Limpiar filtros para volver al listado completo."],
+    ["Editar, duplicar o eliminar","Usa los iconos de la fila para editar, duplicar o eliminar el registro.","Revisa los datos antes de guardar una edición o confirmar una eliminación."]]},
+  {"id":"captura","module":"financial-movements","scope":"tenant","group":"Finanzas","title":"Capturar movimiento con OCR","href":"/financial-movements?scan=1","summary":"Lee una factura y revisa los datos antes de registrar el gasto.","flows":[
+    ["Escanear factura","Abre Capturar movimiento o elige Escanear factura desde Movimientos.","Carga una imagen legible del comprobante y espera el resultado de la lectura."],
+    ["Revisar y guardar","Compara el comercio, la fecha y el total detectados con el comprobante.","Completa o corrige los campos del movimiento y guarda el registro."]]},
+  {"id":"presupuestos","module":"budgets","scope":"tenant","group":"Finanzas","title":"Presupuestos","href":"/budgets","summary":"Define límites de gasto por período y consulta el avance.","flows":[
+    ["Crear un presupuesto","Elige Nuevo, asigna un nombre e indica el monto y el período.","Define el inicio, la categoría y la fecha de cierre cuando corresponda. Guarda el presupuesto."],
+    ["Revisar los límites","Compara el gasto acumulado con el monto del presupuesto.","Con las alertas activadas, revisa los avisos del 75 %, 90 % y 100 % en la campana."]]},
+  {"id":"ahorro","module":"savings-goals","scope":"tenant","group":"Finanzas","title":"Metas de ahorro","href":"/savings-goals","summary":"Define objetivos y actualiza cuánto has ahorrado.","flows":[
+    ["Crear una meta","Selecciona Nuevo, nombra la meta y define el importe objetivo.","Indica el ahorro acumulado y la fecha objetivo si corresponde. Guarda."],
+    ["Actualizar el progreso","Edita la meta cuando cambie el importe ahorrado.","Guarda el nuevo acumulado y consulta el avance hacia el objetivo."]]},
+  {"id":"recurrentes","module":"recurring-transactions","scope":"tenant","group":"Finanzas","title":"Recurrentes","href":"/recurring-transactions","summary":"Programa movimientos repetitivos y confirma pagos al vencer.","flows":[
+    ["Programar un recurrente","Selecciona Nuevo y completa el concepto, tipo, importe y frecuencia.","Indica la próxima fecha y guarda el movimiento recurrente."],
+    ["Configurar tu primer gasto fijo","En la guía inicial, escribe un concepto como Arriendo y usa Siguiente campo para revisar el tipo y el importe.","Indica la frecuencia y el próximo vencimiento, elige una categoría y guarda. Puedes agregar la cuenta o billetera."],
+    ["Confirmar un vencimiento","Abre el pago y revisa la fecha y el importe de la confirmación.","Registra el pago o vincula un movimiento existente. Al confirmar, la próxima fecha avanza."],
+    ["Configurar recordatorios","Abre Ajustes, Perfil y Notificaciones.","Activa los correos de vencimiento y elige tu horario. Guarda las preferencias."]]},
+  {"id":"categorias","module":"categories","scope":"tenant","group":"Finanzas","title":"Categorías","href":"/categories","summary":"Organiza tus ingresos y gastos con etiquetas.","flows":[
+    ["Crear una categoría","Selecciona Nuevo, introduce el nombre y elige Ingreso o Gasto.","Configura el color y el estado. Guarda y selecciona la categoría en un movimiento compatible."],
+    ["Mantener el catálogo","Busca la categoría por su nombre y abre la edición.","Actualiza sus datos o revisa las opciones disponibles para retirarla."]]},
+  {"id":"reportes","module":"reports","scope":"tenant","group":"Finanzas","title":"Reportes","href":"/reports","summary":"Consulta y administra los registros de reportes del espacio.","flows":[
+    ["Consultar un reporte","Abre Reportes y usa el buscador para localizar el registro.","Revisa los datos del listado antes de editar el reporte."],
+    ["Registrar o actualizar un reporte","Usa Nuevo o la opción de edición de la fila.","Completa los campos del reporte y guarda para actualizar el listado."]]},
+  {"id":"efectivo","module":"cash-counter","scope":"tenant","group":"Finanzas","title":"Contar efectivo","href":"/cash-counter","summary":"Calcula efectivo por denominación.","flows":[
+    ["Hacer un conteo","Abre Contar efectivo e introduce la cantidad que tienes de cada denominación de billete.","Revisa los subtotales por denominación y el total que calcula la pantalla."],
+    ["Reiniciar el conteo","Corrige las cantidades que no coincidan con el efectivo físico.","Usa la opción de limpiar cuando quieras iniciar un nuevo conteo."]]},
+  {"id":"departamentos","module":"departments","scope":"tenant","group":"Operación avanzada","title":"Operación avanzada · Departamentos","href":"/departments","summary":"Organiza áreas, responsables y presupuestos de operación.","flows":[
+    ["Crear o editar departamentos","Abre Operación avanzada y consulta la lista de departamentos.","Con permisos de edición, registra el área, su responsable, presupuesto mensual y estado."],
+    ["Cargar departamentos base","Si tienes permisos, elige Cargar departamentos base.","Revisa los departamentos agregados y ajusta sus datos según tu operación."]]},
+  {"id":"compras","scope":"tenant","group":"Operación avanzada","title":"Compras","href":"/purchases","summary":"Registra compras y actualiza su estado.","flows":[
+    ["Registrar una compra","Abre Compras y selecciona Nuevo si tu perfil permite crear registros.","Completa el formulario y guarda. Usa el buscador para localizar la compra."],
+    ["Dar seguimiento","Abre la edición de la compra y revisa el estado y los datos registrados.","Guarda los cambios para que queden reflejados en el listado."]]},
+  {"id":"inventario","scope":"tenant","group":"Operación avanzada","title":"Inventario","href":"/inventory-items","summary":"Mantén la información de los artículos de tu espacio.","flows":[
+    ["Registrar un artículo","Abre Inventario y selecciona Nuevo si tienes acceso de creación.","Completa los campos del artículo y adjunta una imagen si corresponde. Guarda."],
+    ["Actualizar un artículo","Busca el artículo en el listado y abre su edición.","Revisa las cantidades y los datos del registro antes de guardar."]]},
+  {"id":"panel-global","module":"dashboard","scope":"super","group":"Administración global","title":"Dashboard de super admin","href":"/dashboard","summary":"Consulta los totales globales de clientes y usuarios.","flows":[
+    ["Revisar el estado global","Entra con el perfil de super admin y abre Dashboard.","Consulta los totales de clientes, usuarios de clientes y super administradores."],
+    ["Gestionar desde el menú","Abre Clientes, Usuarios o Accesos según la gestión que necesites.","Localiza el registro antes de aplicar un cambio."]]},
+  {"id":"clientes","module":"clients","scope":"super","group":"Administración global","title":"Clientes","href":"/clients","summary":"Crea y administra espacios de cliente con su administrador inicial.","flows":[
+    ["Dar de alta un cliente","Abre Clientes, selecciona Nuevo y completa los datos del cliente.","Indica nombre, correo y contraseña inicial del administrador. Guarda para crear ambas cuentas."],
+    ["Actualizar un cliente","Localiza el cliente y abre su edición.","Revisa los datos y el estado del cliente antes de guardar los cambios."]]},
+  {"id":"usuarios","module":"users","scope":"super","group":"Administración global","title":"Usuarios","href":"/users","summary":"Administra cuentas, roles y estados desde el panel global.","flows":[
+    ["Crear un usuario","Selecciona Nuevo y completa el nombre, correo, contraseña y rol.","Asocia el cliente si corresponde y guarda la cuenta."],
+    ["Actualizar accesos de una cuenta","Busca la cuenta y abre la edición para revisar su rol y estado.","Guarda los cambios. Para configurar el menú de un administrador, abre Accesos."]]},
+  {"id":"usuarios-cliente","scope":"tenant","role":"admin","group":"Operación avanzada","title":"Usuarios del cliente","href":"/users","summary":"Administra las cuentas habilitadas dentro de tu espacio.","flows":[
+    ["Crear una cuenta del cliente","Desde Usuarios, elige Nuevo si tu perfil cuenta con ese permiso.","Completa nombre, correo y contraseña, y selecciona uno de los roles disponibles."],
+    ["Mantener una cuenta","Busca la cuenta que administras y abre la edición.","Actualiza los datos o el estado según las opciones disponibles y guarda."]]},
+  {"id":"accesos","module":"module-access","scope":"super","group":"Administración global","title":"Accesos a módulos","href":"/module-access","summary":"Ajusta qué módulos aparecen para cada administrador de cliente.","flows":[
+    ["Elegir un administrador","Abre Accesos y localiza al administrador del cliente correspondiente.","Abre su configuración y revisa los módulos habilitados."],
+    ["Guardar los módulos","Marca los módulos que puede usar y guarda la configuración.","Al volver a cargar su sesión, el administrador verá el menú autorizado."]]},
+  {"id":"videos","module":"admin-videos","scope":"super","group":"Administración global","title":"Videos del super admin","href":"/admin-videos","summary":"Consulta la biblioteca y comparte los videos que tienen enlace público.","flows":[
+    ["Consultar la biblioteca","Abre Videos desde el menú de super admin y selecciona un recurso.","Reproduce el video desde la biblioteca."],
+    ["Compartir un recurso","Usa el enlace para compartir que muestra la tarjeta del video.","Abre la página pública para comprobar cómo verá el recurso la persona destinataria."]]},
+  {"id":"perfil","group":"Cuenta y ayuda","title":"Ajustes y perfil","href":"/profile","summary":"Actualiza tus datos, cambia la contraseña y gestiona tu sesión.","flows":[
+    ["Actualizar tus datos","Ve a Ajustes y selecciona Perfil. Revisa el nombre y el correo.","Guarda los datos y verifica el correo si la aplicación te lo solicita."],
+    ["Cambiar la contraseña","En Perfil, escribe la contraseña actual y confirma la nueva.","Guarda el cambio. Para terminar la sesión, usa Cerrar sesión desde Ajustes o el menú de usuario."],
+    ["Eliminar tu cuenta","Si decides eliminarla, abre la opción correspondiente en Perfil.","Lee la confirmación y proporciona tu contraseña para completar la eliminación."]]},
+  {"id":"notificaciones","scope":"tenant","group":"Cuenta y ayuda","title":"Notificaciones y recordatorios por correo","href":"/profile#notificaciones","summary":"Controla los avisos y las preferencias de correo de tu cuenta.","flows":[
+    ["Consultar la campana","Abre la campana y filtra las notificaciones por estado o prioridad.","Selecciona un aviso para abrir el flujo asociado o usa Marcar leídas."],
+    ["Activar recordatorios por correo","En Perfil, abre Notificaciones y activa el correo tres días antes, el día del pago o el resumen del lunes.","Elige la hora y la zona horaria. Guarda y revisa el correo asociado a tu cuenta."],
+    ["Ajustar alertas de presupuesto","En la misma sección, activa o desactiva las alertas de presupuesto.","Guarda la preferencia y consulta los avisos en la campana."]]},
+  {"id":"ayuda","group":"Cuenta y ayuda","title":"Documentación y recorridos","href":"/documentacion","summary":"Busca instrucciones o abre la ayuda guiada disponible en la pantalla.","flows":[
+    ["Buscar una guía","Abre Documentación desde el menú y busca un módulo o una tarea.","Selecciona una guía para reproducir su video, consultar los pasos o abrir el módulo."],
+    ["Abrir un recorrido interactivo","Abre un módulo y pulsa el icono de ayuda en la barra superior.","Sigue las indicaciones del recorrido sobre la pantalla."]]}
+]

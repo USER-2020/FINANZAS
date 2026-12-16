@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { type ColumnDef } from '@tanstack/react-table';
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, Building2, Package, ShieldCheck, Users, WalletCards } from 'lucide-react';
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Building2, Camera, CalendarDays, Package, Plus, ShieldCheck, Users, WalletCards } from 'lucide-react';
 import { Bar, BarChart, Line, LineChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
 import { AppLayout } from '@/Components/layout/AppLayout';
 import { FinancialCard } from '@/Components/dashboard/FinancialCard';
@@ -36,6 +36,12 @@ type Movement = {
     amount: number | string;
     status: string;
     movement_date: string;
+};
+
+type DuePayments = {
+    today: string;
+    total: number;
+    items: { id: number; concept: string; amount: string; due_date: string }[];
 };
 
 type DashboardDepartment = {
@@ -162,6 +168,7 @@ export default function Dashboard({
     cashFlow = [],
     sectors = [],
     latestMovements = [],
+    duePayments = null,
     isSuperAdmin = false,
     superAdminMetrics,
     filters = { period: 'monthly', from: '', to: '', label: 'Mensual' },
@@ -171,6 +178,7 @@ export default function Dashboard({
     cashFlow: ChartPoint[];
     sectors: SectorPoint[];
     latestMovements: Movement[];
+    duePayments?: DuePayments | null;
     isSuperAdmin?: boolean;
     superAdminMetrics?: SuperAdminMetrics;
     filters?: DashboardFilters;
@@ -225,7 +233,7 @@ export default function Dashboard({
     const budgetSpent = Number(metrics.budgetSpent ?? 0);
     const goalsCurrent = Number(metrics.goalsCurrent ?? 0);
     const goalsTarget = Number(metrics.goalsTarget ?? 0);
-    const recurringCount = Number(metrics.recurringCount ?? 0);
+    const canRegister = auth.navigation?.some((item) => item.key === 'financial-movements');
     const lowInventoryCount = Number(metrics.lowInventoryCount ?? 0);
 
     const [periodFilter, setPeriodFilter] = useState<DashboardFilters['period']>(filters.period);
@@ -271,12 +279,50 @@ export default function Dashboard({
                     eyebrow="Tu panorama financiero"
                     title="Dashboard financiero"
                     description="Una lectura clara de tus ingresos, gastos y decisiones pendientes."
-                    actions={
-                        <Button asChild>
-                            <Link href="/financial-movements?create=1">Nuevo movimiento</Link>
-                        </Button>
-                    }
+                    actions={canRegister && (
+                        <div className="flex flex-wrap gap-2">
+                            <Button asChild>
+                                <Link href="/financial-movements?create=1&type=Gasto"><Plus className="h-4 w-4" /> Registrar gasto</Link>
+                            </Button>
+                            <Button asChild variant="outline">
+                                <Link href="/financial-movements?scan=1"><Camera className="h-4 w-4" /> Escanear factura</Link>
+                            </Button>
+                        </div>
+                    )}
                 />
+
+                {duePayments && (
+                    <Card>
+                        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+                            <CardTitle className="flex items-center gap-2"><CalendarDays className="h-5 w-5 text-sky-300" /> Vencimientos</CardTitle>
+                            <Button asChild variant="outline" size="sm"><Link href="/recurring-transactions">Ver recurrentes</Link></Button>
+                        </CardHeader>
+                        <CardContent>
+                            {duePayments.total === 0 ? (
+                                <p className="text-sm text-muted-foreground">Estás al día. No hay pagos previstos en los próximos siete días.</p>
+                            ) : (
+                                <ul className="divide-y divide-white/10">
+                                    {duePayments.items.map((payment) => (
+                                        <li key={payment.id}>
+                                            <Link href={`/recurring-transactions?payment=${payment.id}&due=${payment.due_date}`} className="flex items-center justify-between gap-3 rounded-sm py-3 hover:bg-white/5 focus-visible:outline focus-visible:outline-2">
+                                                <span className="min-w-0">
+                                                    <span className="block truncate text-sm font-medium">{payment.concept}</span>
+                                                    <span className={payment.due_date < duePayments.today ? 'text-xs text-orange-300' : 'text-xs text-muted-foreground'}>
+                                                        {payment.due_date < duePayments.today ? `Vencido · ${formatDate(payment.due_date)}` : payment.due_date === duePayments.today ? 'Vence hoy' : formatDate(payment.due_date)}
+                                                    </span>
+                                                </span>
+                                                <MoneyDisplay value={Number(payment.amount)} />
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            {duePayments.total > duePayments.items.length && (
+                                <p className="pt-2 text-sm text-muted-foreground">Mostrando {duePayments.items.length} de {duePayments.total} pagos pendientes.</p>
+                            )}
+                        </CardContent>
+                    </Card>
+                )}
 
                 <motion.div
                     initial={{ opacity: 0, scale: 0.98 }}
@@ -415,7 +461,7 @@ export default function Dashboard({
                         <Alert>
                             <Package className="h-4 w-4" />
                             <AlertTitle>Compras pendientes</AlertTitle>
-                            <AlertDescription>{recurringCount} movimientos recurrentes configurados para no olvidar nada.</AlertDescription>
+                            <AlertDescription>{metrics.pendingPurchasesCount} compras pendientes de revisión.</AlertDescription>
                         </Alert>
                         <Alert>
                             <WalletCards className="h-4 w-4" />

@@ -5,9 +5,11 @@ use App\Models\Client;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\AdminModuleAccessController;
+use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\FinancialMovementController;
 use App\Http\Controllers\InventoryItemController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SitemapController;
@@ -27,7 +29,9 @@ use App\Models\PersonalBudget;
 use App\Models\PersonalCategory;
 use App\Models\SavingsGoal;
 use App\Models\RecurringTransaction;
-use App\Support\LoginMetrics;
+use App\Models\TourCompletion;
+use App\Services\PersonalFinance\DuePayments;
+use App\Support\FirstRecords;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -52,7 +56,6 @@ Route::get('/', function () {
 
     return Inertia::render('Auth/Login', [
         'canResetPassword' => Route::has('password.request'),
-        'loginMetrics' => LoginMetrics::make(),
         'status' => session('status'),
     ]);
 });
@@ -295,6 +298,7 @@ Route::get('/dashboard', function (Request $request) {
         'cashFlow' => $cashFlow,
         'sectors' => $sectors,
         'latestMovements' => $latestMovements,
+        'duePayments' => DuePayments::dashboard($user),
         'filters' => [
             'period' => $period,
             'from' => $dateFrom,
@@ -316,7 +320,20 @@ Route::get('/dashboard', function (Request $request) {
     ]);
 })->middleware(['auth', 'active', 'menu', 'verified'])->name('dashboard');
 
-Route::middleware(['auth', 'active', 'menu'])->group(function () {
+Route::middleware(['auth', 'active', 'menu', 'onboarding'])->group(function () {
+    Route::get('documentacion/{guide?}', DocumentationController::class)->name('documentation');
+    Route::post('first-records/close', function (Request $request) {
+        abort_if(FirstRecords::pending($request->user()) !== [], 422, 'Completa los registros iniciales para desbloquear la plataforma.');
+
+        TourCompletion::query()->upsert([[
+            'user_id' => $request->user()->id,
+            'tour_key' => FirstRecords::KEY,
+            'version' => FirstRecords::VERSION,
+            'completed_at' => now(),
+        ]], ['user_id', 'tour_key', 'version'], ['completed_at']);
+
+        return redirect()->route('dashboard')->with('firstRecordsClosed', true);
+    })->name('first-records.close');
     Route::post('driver-tours/{tourKey}/complete', [DriverTourController::class, 'complete'])->name('driver-tours.complete');
     Route::post('api/invoices/scan', [InvoiceScanController::class, 'scan'])->middleware('throttle:6,1')->name('invoices.scan');
     Route::resource('clients', ClientController::class)->except(['create', 'show', 'edit']);
@@ -330,6 +347,7 @@ Route::middleware(['auth', 'active', 'menu'])->group(function () {
     Route::resource('categories', PersonalCategoryController::class)->parameters(['categories' => 'category'])->except(['create', 'show', 'edit']);
     Route::resource('budgets', PersonalBudgetController::class)->parameters(['budgets' => 'budget'])->except(['create', 'show', 'edit']);
     Route::resource('savings-goals', SavingsGoalController::class)->parameters(['savings-goals' => 'savingsGoal'])->except(['create', 'show', 'edit']);
+    Route::post('recurring-transactions/{recurringTransaction}/confirm', [RecurringTransactionController::class, 'confirm'])->name('recurring-transactions.confirm');
     Route::resource('recurring-transactions', RecurringTransactionController::class)->parameters(['recurring-transactions' => 'recurringTransaction'])->except(['create', 'show', 'edit']);
     Route::resource('purchases', PurchaseController::class)->except(['create', 'show', 'edit']);
     Route::resource('inventory-items', InventoryItemController::class)->except(['create', 'show', 'edit']);
@@ -338,7 +356,11 @@ Route::middleware(['auth', 'active', 'menu'])->group(function () {
     Route::get('cash-counter', fn () => Inertia::render('CashCounter'))->name('cash-counter');
     Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);
 
+    Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile/finance-preferences', [ProfileController::class, 'updateFinancePreferences'])->name('profile.finance-preferences.update');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });

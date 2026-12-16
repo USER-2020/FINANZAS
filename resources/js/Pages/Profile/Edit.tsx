@@ -1,14 +1,15 @@
 import { Head } from '@inertiajs/react';
-import { Shield, UserCircle } from 'lucide-react';
+import { Bell, Shield, UserCircle } from 'lucide-react';
 import { AppLayout } from '@/Components/layout/AppLayout';
 import { PageHeader } from '@/Components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { PageProps } from '@/types';
+import FinancePreferencesForm, { type FinancePreferences } from './Partials/FinancePreferencesForm';
 import DeleteUserForm from './Partials/DeleteUserForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
 
-export default function Edit({ auth, mustVerifyEmail, status }: PageProps<{ mustVerifyEmail: boolean; status?: string }>) {
+export default function Edit({ auth, mustVerifyEmail, status, financePreferences }: PageProps<{ mustVerifyEmail: boolean; status?: string; financePreferences: FinancePreferences | null }>) {
     return (
         <AppLayout user={auth.user}>
             <Head title="Perfil" />
@@ -41,6 +42,19 @@ export default function Edit({ auth, mustVerifyEmail, status }: PageProps<{ must
                                 <UpdatePasswordForm />
                             </CardContent>
                         </Card>
+                        {financePreferences && (
+                            <Card id="notificaciones">
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2">
+                                        <Bell className="h-5 w-5 text-[#D4AF37]" />
+                                        Notificaciones
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <FinancePreferencesForm initial={financePreferences} />
+                                </CardContent>
+                            </Card>
+                        )}
                     </div>
 
                     <Card className="h-fit">

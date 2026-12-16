@@ -6,6 +6,7 @@ import { PageProps } from '@/types';
 
 type Props = PageProps<{
     departments: ResourceRow[];
+    users: ResourceRow[];
     canCreateDepartments: boolean;
     canDeleteDepartments: boolean;
     templatesImported: boolean;
@@ -13,8 +14,7 @@ type Props = PageProps<{
 
 const fields: ResourceField[] = [
     { name: 'name', label: 'Nombre', required: true },
-    { name: 'code', label: 'Codigo', required: true },
-    { name: 'manager', label: 'Responsable' },
+    { name: 'manager', label: 'Responsable', type: 'select', required: true },
     { name: 'monthly_budget', label: 'Presupuesto mensual', type: 'number', required: true },
     { name: 'status', label: 'Estado', type: 'select', required: true, options: ['Activo', 'Pausado', 'Cerrado'].map((value) => ({ label: value, value })) },
     { name: 'notes', label: 'Notas', type: 'textarea' },
@@ -28,7 +28,7 @@ const columns: ResourceColumn[] = [
     { key: 'status', header: 'Estado', type: 'status' },
 ];
 
-export default function Departments({ auth, departments, canCreateDepartments, canDeleteDepartments, templatesImported }: Props) {
+export default function Departments({ auth, departments, users, canCreateDepartments, canDeleteDepartments, templatesImported }: Props) {
     function importTemplates() {
         if (templatesImported) {
             return;
@@ -43,7 +43,6 @@ export default function Departments({ auth, departments, canCreateDepartments, c
             title="Departamentos"
             description="Gestiona areas, responsables y presupuesto mensual."
             items={departments}
-            fields={fields}
             columns={columns}
             storeUrl="/departments"
             resourceUrl="/departments"
@@ -56,8 +55,12 @@ export default function Departments({ auth, departments, canCreateDepartments, c
                     </Button>
                 ) : null
             }
-            canCreate={canCreateDepartments}
+            canCreate={canCreateDepartments || new URLSearchParams(window.location.search).get('onboarding') === '1'}
             canDelete={canDeleteDepartments}
+            fields={fields.map((field) => field.name === 'manager' ? {
+                ...field,
+                options: users.map((user) => ({ label: `${user.name} · ${user.email}`, value: String(user.name) })),
+            } : field)}
         />
     );
 }

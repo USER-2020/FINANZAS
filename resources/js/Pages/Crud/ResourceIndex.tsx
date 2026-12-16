@@ -1,12 +1,15 @@
-import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
-import { Head, router, useForm } from '@inertiajs/react';
+import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { driver, type PopoverDOM } from 'driver.js';
+import 'driver.js/dist/driver.css';
 import { motion } from 'framer-motion';
 import { type CellContext, type ColumnDef } from '@tanstack/react-table';
-import { Edit, Image, Plus, Trash2 } from 'lucide-react';
+import { Copy, Edit, Image, Plus, Trash2 } from 'lucide-react';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import PhoneInput from 'react-phone-input-2';
 import toast from 'react-hot-toast';
 import { AppLayout } from '@/Components/layout/AppLayout';
+import { firstRecordDetails, openFirstRecord } from '@/Components/guidance/FirstRecordsDialog';
 import { DataTable } from '@/Components/data-table/DataTable';
 import { MoneyDisplay } from '@/Components/shared/MoneyDisplay';
 import { PageHeader } from '@/Components/shared/PageHeader';
@@ -22,6 +25,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { Card, CardContent } from '@/Components/ui/card';
 import { formatDate, formatNumericInput, formatDateTimeInput, parseNumericInput } from '@/lib/format';
 import { PageProps } from '@/types';
+import { firstRecordFields } from '@/lib/firstRecordFields';
 
 export type FieldOption = {
     label: string;
@@ -31,7 +35,7 @@ export type FieldOption = {
 export type ResourceField = {
     name: string;
     label: string;
-    type?: 'text' | 'number' | 'date' | 'textarea' | 'select' | 'multiselect' | 'switchlist' | 'file' | 'password' | 'phone';
+    type?: 'text' | 'number' | 'date' | 'color' | 'textarea' | 'select' | 'multiselect' | 'switchlist' | 'file' | 'password' | 'phone';
     options?: FieldOption[];
     required?: boolean;
     requiredOnCreate?: boolean;
@@ -68,6 +72,7 @@ type ResourceIndexProps = PageProps<{
     headerActions?: ReactNode;
     canCreate?: boolean;
     canDelete?: boolean;
+    repeatValues?: (row: ResourceRow) => Record<string, unknown>;
 }>;
 
 function emptyData(fields: ResourceField[]) {
@@ -150,16 +155,127 @@ export default function ResourceIndex({
     headerActions,
     canCreate = true,
     canDelete = true,
+    repeatValues,
 }: ResourceIndexProps) {
+    const { props: { firstRecords = [] }, url } = usePage<PageProps>();
+    const params = new URLSearchParams(url.split('?')[1]);
+    const stepIndex = params.get('onboarding') === '1' ? firstRecords.findIndex(step => resourceUrl === `/${step}`) : -1;
+    const step = stepIndex >= 0 ? firstRecordDetails[firstRecords[stepIndex]] : null;
+    const nextStep = step ? firstRecords[stepIndex + 1] : undefined;
     const [open, setOpen] = useState(false);
+    const [leavingGuide, setLeavingGuide] = useState(false);
     const [editing, setEditing] = useState<ResourceRow | null>(null);
     const [filePreviewUrls, setFilePreviewUrls] = useState<Record<string, string>>({});
     const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
     const { data, setData, post, put, processing, errors, reset, clearErrors, transform } = useForm<Record<string, any>>(emptyData(fields));
     const hasFileFields = fields.some((field) => field.type === 'file');
+    const formRef = useRef<HTMLFormElement>(null);
+    const [guidedFieldIndex, setGuidedFieldIndex] = useState(0);
+    const guidedForm = Boolean(open && step && !editing);
+    const visibleFields = fields.filter((field) => !field.hidden);
+    const guidedField = guidedForm ? visibleFields[guidedFieldIndex] : undefined;
+    const guidedTarget = guidedForm ? guidedField?.name ?? 'save' : null;
+    const isGuidedRequired = Boolean(guidedField?.required || guidedField?.requiredOnCreate);
+    const canAdvance = !processing && (!isGuidedRequired || fieldHasValue(data[guidedField?.name ?? '']));
+    const nextAllowed = useRef(canAdvance);
+    const nextButton = useRef<PopoverDOM['nextButton'] | null>(null);
+
+    function fieldHasValue(value: unknown) {
+        if (typeof value === 'string') return value.trim() !== '';
+        if (Array.isArray(value)) return value.length > 0;
+        return value != null;
+    }
+
+    function advanceField() {
+        setGuidedFieldIndex(Math.min(guidedFieldIndex + 1, visibleFields.length));
+    }
 
     useEffect(() => {
-        if (new URLSearchParams(window.location.search).get('create') === '1') {
+        if (!guidedTarget) return;
+
+        let cue: ReturnType<typeof driver> | undefined;
+        const observer = new MutationObserver(attachCue);
+
+        function attachCue() {
+            const field = formRef.current?.querySelector<HTMLElement>(`[data-onboarding-field="${guidedTarget}"]`);
+            if (!field) return;
+            const target = field.querySelector<HTMLElement>('input:not([type="hidden"]):not([type="color"]), textarea, [role="combobox"], button') ?? field;
+            observer.disconnect();
+
+            const form = formRef.current;
+            const previousFocus = document.activeElement;
+            const description = guidedField
+                ? firstRecordFields[firstRecords[stepIndex]][guidedField.name]
+                : nextStep ? 'Guarda el registro para abrir el siguiente paso.' : 'Guarda el registro para finalizar la guía.';
+            cue = driver({
+                animate: false,
+                allowClose: true,
+                allowKeyboardControl: false,
+                overlayClickBehavior: 'none',
+                overlayOpacity: 0.12,
+                stagePadding: 3,
+                popoverClass: 'first-record-popover',
+                prevBtnText: 'Anterior',
+                nextBtnText: 'Siguiente campo',
+                onPopoverRender: ({ wrapper, nextButton: button }) => {
+                    // Keep the native Driver.js popover inside Radix's focus scope.
+                    if (form) {
+                        form.appendChild(wrapper);
+                        if (typeof wrapper.showPopover === 'function') {
+                            wrapper.setAttribute('popover', 'manual');
+                            wrapper.showPopover();
+                        }
+                    }
+                    wrapper.setAttribute('aria-live', 'polite');
+                    button.disabled = !nextAllowed.current;
+                    nextButton.current = button;
+                },
+            });
+            target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            cue.highlight({
+                element: target,
+                popover: {
+                    title: guidedField?.label ?? 'Revisa y guarda el registro',
+                    description,
+                    side: guidedTarget === 'save' ? 'top' : window.matchMedia('(max-width: 639px)').matches ? 'bottom' : 'right',
+                    align: 'center',
+                    showProgress: true,
+                    progressText: guidedField ? `Campo ${guidedFieldIndex + 1} de ${visibleFields.length}` : 'Revisión final',
+                    showButtons: guidedField
+                        ? (guidedFieldIndex > 0 ? ['previous', 'next'] : ['next'])
+                        : ['previous'],
+                    onPrevClick: () => setGuidedFieldIndex(index => Math.max(0, index - 1)),
+                    onNextClick: () => {
+                        if (nextAllowed.current) setGuidedFieldIndex(Math.min(guidedFieldIndex + 1, visibleFields.length));
+                    },
+                },
+            });
+            if (previousFocus instanceof HTMLElement && formRef.current?.contains(previousFocus)) {
+                previousFocus.focus({ preventScroll: true });
+            }
+        }
+
+        observer.observe(document.body, { childList: true, subtree: true });
+        attachCue();
+        return () => {
+            observer.disconnect();
+            nextButton.current = null;
+            cue?.destroy();
+        };
+        // Only remount Driver.js when the highlighted field changes.
+    }, [guidedTarget]);
+
+    useEffect(() => {
+        nextAllowed.current = canAdvance;
+        if (nextButton.current) nextButton.current.disabled = !canAdvance;
+    }, [canAdvance]);
+
+    useEffect(() => {
+        if (!open) setGuidedFieldIndex(0);
+    }, [open]);
+
+    useEffect(() => {
+        if (canCreate && new URLSearchParams(window.location.search).get('create') === '1') {
             setOpen(true);
         }
     }, []);
@@ -232,6 +348,15 @@ export default function ResourceIndex({
                         <Button type="button" variant="outline" size="icon" onClick={() => edit(row.original)} aria-label="Editar">
                             <Edit className="h-4 w-4" />
                         </Button>
+                        {canCreate && repeatValues && (
+                            <Button type="button" variant="outline" size="icon" aria-label="Repetir movimiento" title="Repetir movimiento" onClick={() => {
+                                setEditing(null);
+                                setData({ ...emptyData(fields), ...repeatValues(row.original) });
+                                setOpen(true);
+                            }}>
+                                <Copy className="h-4 w-4" />
+                            </Button>
+                        )}
                         {canDelete ? (
                             <Button type="button" variant="destructive" size="icon" onClick={() => destroy(row.original)} aria-label="Eliminar">
                                 <Trash2 className="h-4 w-4" />
@@ -241,7 +366,7 @@ export default function ResourceIndex({
                 ),
             },
         ],
-        [canDelete, columns],
+        [canCreate, canDelete, columns, fields, repeatValues],
     );
 
     function edit(row: ResourceRow) {
@@ -290,8 +415,17 @@ export default function ResourceIndex({
 
         const options = {
             preserveScroll: true,
-            onSuccess: () => setOpen(false),
-            onError: (formErrors: Record<string, string>) => toast.error(validationToastMessage(formErrors, fields)),
+            onSuccess: () => {
+                setOpen(false);
+                if (step && !editing) advanceGuide();
+            },
+            onError: (formErrors: Record<string, string>) => {
+                if (guidedForm) {
+                    const invalid = visibleFields.findIndex(field => formErrors[field.name]);
+                    if (invalid !== -1) setGuidedFieldIndex(invalid);
+                }
+                toast.error(validationToastMessage(formErrors, fields));
+            },
             onFinish: () => transform((currentData) => currentData),
         };
 
@@ -311,7 +445,26 @@ export default function ResourceIndex({
             return;
         }
 
-        post(storeUrl, { ...options, forceFormData: hasFileFields });
+        post(guidedForm ? `${storeUrl}?onboarding=1` : storeUrl, { ...options, forceFormData: hasFileFields });
+    }
+
+    function advanceGuide() {
+        if (nextStep) openFirstRecord(nextStep);
+        else leaveGuide();
+    }
+
+    function leaveGuide() {
+        if (leavingGuide) return;
+        setLeavingGuide(true);
+        router.post(route('first-records.close'), {}, { onFinish: () => setLeavingGuide(false) });
+    }
+
+    function changeDialog(open: boolean) {
+        if (!open && step && !editing) {
+            // El onboarding inicial es obligatorio: no se puede cerrar a mitad del flujo.
+            return;
+        }
+        setOpen(open);
     }
 
     function toggleMultiselectValue(fieldName: string, optionValue: string, checked: boolean | 'indeterminate') {
@@ -351,6 +504,10 @@ export default function ResourceIndex({
             });
 
         setData(nextData);
+
+        if (guidedField?.name === fieldName && ['select', 'date'].includes(guidedField.type ?? '') && fieldHasValue(value)) {
+            advanceField();
+        }
     }
 
     function togglePasswordVisibility(fieldName: string) {
@@ -397,14 +554,34 @@ export default function ResourceIndex({
                 </motion.div>
             </div>
 
-            <Dialog open={open} onOpenChange={setOpen}>
+            <Dialog open={open} onOpenChange={changeDialog}>
                 <DialogContent
-                    className="sm:max-w-2xl"
+                    className={`sm:max-w-2xl ${step && !editing ? '[&>button:last-child]:hidden' : ''}`}
+                    data-onboarding-tour={guidedForm ? '' : undefined}
+                    onKeyDown={event => {
+                        // Let Radix manage Tab in the form and in its portalled controls.
+                        if (guidedForm && event.key === 'Tab') event.stopPropagation();
+                    }}
                 >
-                    <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-5">
+                    <form ref={formRef} onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-5"
+                        onBlur={(event) => {
+                            if (!guidedField || !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)) return;
+                            const field = event.target.closest('[data-onboarding-field]');
+                            if (field?.getAttribute('data-onboarding-field') !== guidedTarget || field.contains(event.relatedTarget)) return;
+                            if (!(event.relatedTarget instanceof HTMLElement) || !event.relatedTarget.closest('[data-onboarding-field]:not([data-onboarding-field="save"])')) return;
+                            if (fieldHasValue(data[guidedField.name])) advanceField();
+                        }}
+                        onKeyDown={(event) => {
+                            if (event.key !== 'Enter' || event.nativeEvent.isComposing || !(event.target instanceof HTMLInputElement) || !guidedField) return;
+                            if (event.target.closest('[data-onboarding-field]')?.getAttribute('data-onboarding-field') !== guidedTarget) return;
+                            if (['file', 'color'].includes(event.target.type)) return;
+                            event.preventDefault();
+                            if (!isGuidedRequired || fieldHasValue(data[guidedField.name])) advanceField();
+                        }}
+                    >
                         <DialogHeader>
-                            <DialogTitle>{editing ? 'Editar registro' : 'Nuevo registro'}</DialogTitle>
-                            <DialogDescription>Completa los datos y guarda los cambios.</DialogDescription>
+                            <DialogTitle>{editing ? 'Editar registro' : step?.title ?? 'Nuevo registro'}</DialogTitle>
+                            <DialogDescription>{!editing && step ? step.description : 'Completa los datos y guarda los cambios.'}</DialogDescription>
                         </DialogHeader>
 
                         <DialogBody>
@@ -412,13 +589,35 @@ export default function ResourceIndex({
                             {fields
                                 .filter((field) => !field.hidden)
                                 .map((field) => (
-                                <label key={field.name} className={field.type === 'textarea' || field.type === 'multiselect' || field.type === 'switchlist' ? 'space-y-2 sm:col-span-2' : 'space-y-2'}>
+                                <label key={field.name} data-onboarding-field={guidedForm ? field.name : undefined}
+                                    className={field.type === 'textarea' || field.type === 'multiselect' || field.type === 'switchlist' ? 'space-y-2 sm:col-span-2' : 'space-y-2'}>
                                     <span className="text-sm font-medium text-white">
                                         {field.label}
                                         {(field.required || (!editing && field.requiredOnCreate)) && <span className="text-[#FFD000]"> *</span>}
                                     </span>
                                     {field.type === 'textarea' ? (
                                         <Textarea value={data[field.name] ?? ''} onChange={(event) => updateFieldValue(field.name, event.target.value)} />
+                                    ) : field.type === 'color' ? (
+                                        <div className="flex h-10 items-center gap-3 rounded-md border border-input bg-white/5 px-2 transition focus-within:border-emerald-300/60 focus-within:ring-2 focus-within:ring-emerald-300/15">
+                                            <div className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md border border-white/20 shadow-sm" style={{ backgroundColor: String(data[field.name] || '#34d399') }}>
+                                                <Input
+                                                    type="color"
+                                                    value={String(data[field.name] || '#34d399')}
+                                                    onChange={(event) => updateFieldValue(field.name, event.target.value)}
+                                                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                                    aria-label={`Selector de ${field.label.toLowerCase()}`}
+                                                />
+                                                <span className="pointer-events-none h-2 w-2 rounded-full bg-white/70 shadow-sm" />
+                                            </div>
+                                            <span className="text-xs font-medium uppercase tracking-[0.14em] text-white/45">HEX</span>
+                                            <Input
+                                                type="text"
+                                                value={data[field.name] ?? ''}
+                                                onChange={(event) => updateFieldValue(field.name, event.target.value)}
+                                                placeholder="#34d399"
+                                                className="h-9 flex-1 border-0 bg-transparent px-1 font-mono text-sm uppercase shadow-none focus-visible:ring-0"
+                                            />
+                                        </div>
                                     ) : field.type === 'phone' ? (
                                         <PhoneInput
                                             country="co"
@@ -550,11 +749,13 @@ export default function ResourceIndex({
                         </DialogBody>
 
                         <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                                Cancelar
-                            </Button>
-                            <Button type="submit" disabled={processing}>
-                                {processing ? 'Guardando...' : 'Guardar'}
+                            {(!step || editing) && (
+                                <Button type="button" variant="outline" onClick={() => changeDialog(false)} disabled={processing}>
+                                    Cancelar
+                                </Button>
+                            )}
+                            <Button type="submit" data-onboarding-field={guidedForm ? 'save' : undefined} disabled={processing || leavingGuide}>
+                                {processing ? 'Guardando...' : step && !editing ? (nextStep ? 'Guardar y continuar' : 'Guardar y finalizar') : 'Guardar'}
                             </Button>
                         </DialogFooter>
                     </form>

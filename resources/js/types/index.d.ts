@@ -21,6 +21,8 @@ export interface NavigationItem {
     icon: string;
 }
 
+export type FirstRecordStep = 'categories' | 'departments' | 'financial-movements' | 'budgets' | 'savings-goals' | 'recurring-transactions' | 'clients';
+
 export type PageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & {
     auth: {
         user: User;
@@ -31,6 +33,8 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         version: string;
         completed_at?: string;
     }>;
+    firstRecords?: FirstRecordStep[];
+    firstRecordsClosed?: boolean;
     flash?: {
         success?: string | null;
         error?: string | null;
