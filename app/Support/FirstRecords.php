@@ -6,8 +6,6 @@ use App\Models\FinancialMovement;
 use App\Models\PersonalBudget;
 use App\Models\SavingsGoal;
 use App\Models\User;
-use App\Models\PersonalCategory;
-use App\Models\Department;
 use App\Models\RecurringTransaction;
 use App\Support\Navigation;
 
@@ -35,8 +33,6 @@ class FirstRecords
 
         $modules = array_column(Navigation::forUser($user), 'key');
         $records = [
-            'categories' => PersonalCategory::class,
-            'departments' => Department::class,
             'financial-movements' => FinancialMovement::class,
             'budgets' => PersonalBudget::class,
             'savings-goals' => SavingsGoal::class,

@@ -131,6 +131,16 @@
         border-radius: 0;
         padding-top: calc(1.25rem + env(safe-area-inset-top));
     }
+
+    /* Radix Sheet is fixed to the viewport, so body padding cannot protect it
+       from the iPhone status bar. Keep the mobile navigation below the notch. */
+    .mobile-nav-sheet {
+        top: env(safe-area-inset-top, 0px) !important;
+        bottom: 0 !important;
+        height: calc(100dvh - env(safe-area-inset-top, 0px)) !important;
+        max-height: none !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    }
 }
 
 @keyframes finanzas-sheet-in {
@@ -270,6 +280,14 @@ body:has([data-onboarding-tour]):has(:is([role="listbox"], [data-radix-popper-co
     position: relative !important;
     inset: auto !important;
     flex-shrink: 0;
+}
+
+@media (max-width: 639px) {
+    .driver-popover.first-record-popover {
+        max-height: min(15rem, calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
 }
 
 .driver-popover-title {

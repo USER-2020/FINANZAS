@@ -148,7 +148,7 @@ class RecurringTransactionController extends Controller
     {
         return $request->validate([
             'category_id' => [
-                $request->boolean('onboarding') ? 'required' : 'nullable',
+                'nullable',
                 Rule::exists('personal_categories', 'id')->where(fn ($query) => $query->where('client_id', $this->currentClientId($request))->where('user_id', $request->user()->id)),
             ],
             'concept' => ['required', 'string', 'max:160'],

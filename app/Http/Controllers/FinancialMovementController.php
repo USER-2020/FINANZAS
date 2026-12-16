@@ -130,9 +130,9 @@ class FinancialMovementController extends Controller
         $departmentIds = $this->tenantDepartments($request)->pluck('id')->all();
 
         return $request->validate([
-            'department_id' => [$request->boolean('onboarding') ? 'required' : 'nullable', Rule::in($departmentIds)],
+            'department_id' => ['nullable', Rule::in($departmentIds)],
             'category_id' => [
-                $request->boolean('onboarding') ? 'required' : 'nullable',
+                'nullable',
                 Rule::exists('personal_categories', 'id')->where(fn ($query) => $query
                     ->where('client_id', $this->currentClientId($request))
                     ->where('user_id', $request->user()->id)
