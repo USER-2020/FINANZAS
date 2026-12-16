@@ -40,8 +40,8 @@ export default function FinancialMovements({ auth, movements, departments, categ
 
     const fields: ResourceField[] = [
         { name: 'concept', label: 'Concepto', required: true },
-        { name: 'category_id', label: 'Categoría', type: 'select', required: new URLSearchParams(window.location.search).get('onboarding') === '1', options: categoryOptions },
-        { name: 'department_id', label: 'Departamento', type: 'select', required: new URLSearchParams(window.location.search).get('onboarding') === '1', options: departmentOptions },
+        { name: 'category_id', label: 'Categoría', type: 'select', options: categoryOptions },
+        { name: 'department_id', label: 'Departamento', type: 'select', options: departmentOptions },
         { name: 'type', label: 'Tipo', type: 'select', required: true, defaultValue: quickExpense ? 'Gasto' : 'Ingreso', options: ['Ingreso', 'Gasto'].map((value) => ({ label: value, value })) },
         { name: 'amount', label: 'Valor', type: 'number', required: true },
         { name: 'movement_date', label: 'Fecha', type: 'date', required: true, defaultValue: quickExpense ? today : undefined },

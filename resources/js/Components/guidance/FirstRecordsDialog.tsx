@@ -17,7 +17,7 @@ export const firstRecordDetails = {
     },
     'financial-movements': {
         title: 'Registra tu primer gasto',
-        description: 'Registra un gasto real, selecciona la categoría que acabas de crear e indica el valor, fecha y medio de pago.',
+        description: 'Registra un gasto real e indica el valor, fecha y medio de pago. Puedes clasificarlo con una categoría y un departamento si ya los tienes.',
         icon: WalletCards,
     },
     budgets: {
@@ -55,7 +55,7 @@ export function FirstRecordsDialog() {
 
     const allSteps: FirstRecordStep[] = first === 'clients'
         ? ['clients']
-        : ['categories', 'departments', 'financial-movements', 'budgets', 'savings-goals', 'recurring-transactions'];
+        : ['financial-movements', 'budgets', 'savings-goals', 'recurring-transactions'];
     const completedCount = allSteps.filter(step => !firstRecords.includes(step)).length;
     const progress = Math.round((completedCount / allSteps.length) * 100);
 
@@ -67,6 +67,12 @@ export function FirstRecordsDialog() {
                         <DialogDescription>Completa estos pasos con datos reales de tu espacio. Hasta terminarlos, el resto de la plataforma permanecerá bloqueado.</DialogDescription>
                 </DialogHeader>
                 <DialogBody>
+                    {first !== 'clients' && (
+                        <div className="mb-5 rounded-xl border border-cyan-300/15 bg-cyan-300/[0.05] px-4 py-3 text-sm text-slate-300">
+                            <p className="font-medium text-cyan-200">Puedes organizar mejor tus registros</p>
+                            <p className="mt-1 leading-relaxed">Las categorías describen el tipo de gasto, como Mercado o Arriendo; los departamentos indican el área, como Hogar o Trabajo. Puedes crearlos desde sus módulos cuando quieras, pero no bloquean esta guía inicial.</p>
+                        </div>
+                    )}
                     <div className="mb-5 space-y-2">
                         <div className="flex items-center justify-between text-xs text-white/55">
                             <span>Progreso del onboarding</span>

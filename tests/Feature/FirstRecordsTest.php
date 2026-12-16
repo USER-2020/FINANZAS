@@ -3,8 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Client;
-use App\Models\PersonalCategory;
-use App\Models\Department;
 use App\Models\User;
 use App\Support\FirstRecords;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,23 +21,11 @@ class FirstRecordsTest extends TestCase
 
         $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('dashboard'));
         $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
-            ->where('firstRecords', ['categories', 'departments', 'financial-movements', 'budgets', 'savings-goals', 'recurring-transactions']));
-
-        $categoryForm = route('categories.index', ['create' => 1, 'onboarding' => 1]);
-        $this->from($categoryForm)->post(route('categories.store'), [
-            'name' => 'Mercado', 'type' => 'Gasto', 'color' => '#34d399', 'status' => 'Activo',
-        ])->assertSessionHasNoErrors()->assertRedirect($categoryForm);
-        $category = PersonalCategory::query()->where('client_id', $client->id)->where('user_id', $user->id)->firstOrFail();
-
-        $departmentForm = route('departments.index', ['create' => 1, 'onboarding' => 1]);
-        $this->from($departmentForm)->post(route('departments.store'), [
-            'name' => 'Hogar', 'code' => 'HOGAR', 'manager' => $user->name, 'monthly_budget' => 500000, 'status' => 'Activo',
-        ])->assertSessionHasNoErrors()->assertRedirect($departmentForm);
-        $department = Department::query()->where('client_id', $client->id)->where('user_id', $user->id)->firstOrFail();
+            ->where('firstRecords', ['financial-movements', 'budgets', 'savings-goals', 'recurring-transactions']));
 
         $form = route('financial-movements.index', ['create' => 1, 'onboarding' => 1, 'type' => 'Gasto']);
         $this->from($form)->post(route('financial-movements.store'), [
-            'concept' => 'Mercado', 'category_id' => $category->id, 'department_id' => $department->id, 'type' => 'Gasto', 'amount' => 25000,
+            'concept' => 'Mercado', 'type' => 'Gasto', 'amount' => 25000,
             'movement_date' => '2026-12-15', 'status' => 'Pagado',
         ])->assertSessionHasNoErrors()->assertRedirect($form);
         $this->assertDatabaseHas('financial_movements', ['user_id' => $user->id, 'client_id' => $client->id, 'concept' => 'Mercado']);
@@ -54,7 +40,7 @@ class FirstRecordsTest extends TestCase
         $user->assignRole(Role::findOrCreate('admin'));
 
         $this->actingAs($user)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
-            ->where('firstRecords', ['categories', 'departments', 'budgets']));
+            ->where('firstRecords', ['budgets']));
         $this->post(route('first-records.close'))->assertStatus(422);
         $this->assertSame(0, $user->tourCompletions()->where('tour_key', FirstRecords::KEY)->count());
     }

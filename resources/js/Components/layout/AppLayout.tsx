@@ -182,7 +182,7 @@ export function AppLayout({ user, children }: PropsWithChildren<{ user: User }>)
                                         <Menu className="h-5 w-5" />
                                     </Button>
                                 </SheetTrigger>
-                                <SheetContent className="left-0 right-auto w-72 border-r border-white/10 p-0">
+                                <SheetContent className="mobile-nav-sheet left-0 right-auto w-72 border-r border-white/10 p-0">
                                     <SidebarContent user={user} />
                                 </SheetContent>
                             </Sheet>

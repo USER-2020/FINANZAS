@@ -42,15 +42,23 @@ export function availableDriverSteps(tourKey: string): DriverTourStep[] {
     const definition = driverTourDefinitions.find((item) => item.key === tourKey) ?? driverTourDefinitions[0];
     const steps: DriverTourStep[] = [];
     const menuSelector = `[data-tour="menu:${definition.key}"]`;
+    const isVisible = (selector: string) => {
+        const element = document.querySelector<HTMLElement>(selector);
+        if (!element) return false;
+        const style = window.getComputedStyle(element);
+        return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0;
+    };
 
-    if (document.querySelector(menuSelector)) {
+    // On mobile the desktop sidebar is display:none and its hidden menu item
+    // would make Driver.js anchor the popover at the top of the viewport.
+    if (isVisible(menuSelector)) {
         steps.push({
             element: menuSelector,
             popover: { title: definition.title, description: definition.description, side: 'right', align: 'start' },
         });
     }
 
-    if (definition.key === 'financial-movements' && document.querySelector('[data-tour="quick-capture"]')) {
+    if (definition.key === 'financial-movements' && isVisible('[data-tour="quick-capture"]')) {
         steps.push({
             element: '[data-tour="quick-capture"]',
             popover: { title: 'Captura un movimiento', description: 'Abre directamente el lector OCR para convertir una factura en un gasto revisable.', side: 'right', align: 'start' },

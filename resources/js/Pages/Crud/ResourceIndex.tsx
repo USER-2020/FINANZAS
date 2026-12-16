@@ -194,6 +194,7 @@ export default function ResourceIndex({
         if (!guidedTarget) return;
 
         let cue: ReturnType<typeof driver> | undefined;
+        let removeViewportListeners: (() => void) | undefined;
         const observer = new MutationObserver(attachCue);
 
         function attachCue() {
@@ -204,6 +205,23 @@ export default function ResourceIndex({
 
             const form = formRef.current;
             const previousFocus = document.activeElement;
+            const isMobile = window.matchMedia('(max-width: 639px)').matches;
+            const viewportHeight = () => window.visualViewport?.height ?? window.innerHeight;
+            const popoverSide = () => {
+                if (!isMobile) return 'right' as const;
+                if (guidedTarget === 'save') return 'top' as const;
+
+                const rect = target.getBoundingClientRect();
+                const estimatedHeight = 190;
+                const spaceAbove = rect.top;
+                const spaceBelow = viewportHeight() - rect.bottom;
+
+                // Keep the Driver.js card on the side with enough room. This
+                // prevents it from covering the focused input while typing.
+                if (spaceBelow >= estimatedHeight) return 'bottom' as const;
+                if (spaceAbove >= estimatedHeight) return 'top' as const;
+                return spaceAbove > spaceBelow ? 'top' as const : 'bottom' as const;
+            };
             const description = guidedField
                 ? firstRecordFields[firstRecords[stepIndex]][guidedField.name]
                 : nextStep ? 'Guarda el registro para abrir el siguiente paso.' : 'Guarda el registro para finalizar la guía.';
@@ -231,13 +249,13 @@ export default function ResourceIndex({
                     nextButton.current = button;
                 },
             });
-            target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            target.scrollIntoView({ block: isMobile ? 'center' : 'nearest', inline: 'nearest' });
             cue.highlight({
                 element: target,
                 popover: {
                     title: guidedField?.label ?? 'Revisa y guarda el registro',
                     description,
-                    side: guidedTarget === 'save' ? 'top' : window.matchMedia('(max-width: 639px)').matches ? 'bottom' : 'right',
+                    side: popoverSide(),
                     align: 'center',
                     showProgress: true,
                     progressText: guidedField ? `Campo ${guidedFieldIndex + 1} de ${visibleFields.length}` : 'Revisión final',
@@ -250,6 +268,13 @@ export default function ResourceIndex({
                     },
                 },
             });
+            const refreshCue = () => cue?.refresh();
+            window.addEventListener('resize', refreshCue);
+            window.visualViewport?.addEventListener('resize', refreshCue);
+            removeViewportListeners = () => {
+                window.removeEventListener('resize', refreshCue);
+                window.visualViewport?.removeEventListener('resize', refreshCue);
+            };
             if (previousFocus instanceof HTMLElement && formRef.current?.contains(previousFocus)) {
                 previousFocus.focus({ preventScroll: true });
             }
@@ -259,6 +284,7 @@ export default function ResourceIndex({
         attachCue();
         return () => {
             observer.disconnect();
+            removeViewportListeners?.();
             nextButton.current = null;
             cue?.destroy();
         };
