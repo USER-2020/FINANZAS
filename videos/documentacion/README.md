@@ -14,7 +14,7 @@ node videos/documentacion/render.mjs
 También puedes regenerar solo las guías que editaste.
 
 ```sh
-node videos/documentacion/render.mjs movimientos recurrentes
+node videos/documentacion/render.mjs dashboard recurrentes notificaciones blog blog-admin
 ```
 
 El generador arranca la aplicación en localhost con una base SQLite temporal y cuentas ficticias. Chrome solo carga recursos locales. Para la revisión OCR, se sube una factura de ejemplo y se suministra al componente una respuesta de demostración. HyperFrames combina las capturas de la interfaz y las instrucciones. Los MP4 y las portadas JPG quedan en `public/videos/documentacion`. Si ya generaste los videos, puedes extraer solo las portadas con `node videos/documentacion/render.mjs --previews-only`.

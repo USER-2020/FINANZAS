@@ -53,6 +53,10 @@ async function actionOn(page, action) {
         await element.dispose();
     } else if (action.wait) {
         await (await elementOn(page, action.wait)).dispose();
+    } else if (action.select) {
+        const element = await elementOn(page, action.select);
+        await element.select(action.value);
+        await element.dispose();
     } else if (action.receipt) {
         await uploadReceipt(page);
     } else if (action.accept) {

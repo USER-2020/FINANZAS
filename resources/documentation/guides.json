@@ -5,7 +5,7 @@
     ["Seguir la guía de primeros registros","Pulsa Empezar guía. La flecha señala dónde escribir o qué opción elegir en cada formulario.","Usa Siguiente campo para revisar valores sugeridos y Guardar y continuar para abrir el siguiente registro pendiente."]]},
   {"id":"dashboard","module":"dashboard","scope":"tenant","group":"Finanzas","title":"Dashboard financiero","href":"/dashboard","summary":"Consulta el saldo, los movimientos y los vencimientos de tu espacio.","flows":[
     ["Revisar tu balance","Elige el período o introduce un rango personalizado.","Revisa ingresos, gastos, saldo, flujo de caja y movimientos recientes del período."],
-    ["Consultar vencimientos","Ubica los pagos pendientes en el Dashboard.","Abre el pago para revisar o confirmar el vencimiento en Recurrentes si tienes acceso."]]},
+    ["Consultar vencimientos","Ubica los gastos pendientes en el Dashboard.","Abre un vencimiento para revisarlo en Recurrentes. La confirmación se habilita cuando llega su fecha dentro del mes actual."]]},
   {"id":"movimientos","module":"financial-movements","scope":"tenant","group":"Finanzas","title":"Movimientos","href":"/financial-movements","summary":"Registra y administra ingresos y gastos.","flows":[
     ["Registrar un movimiento","Selecciona Nuevo e indica concepto, tipo, valor, fecha y estado.","Añade categoría, medio de pago o comprobante cuando corresponda y guarda."],
     ["Buscar y filtrar","Escribe el concepto en el buscador o filtra por período y fechas.","Selecciona Limpiar filtros para volver al listado completo."],
@@ -22,8 +22,9 @@
   {"id":"recurrentes","module":"recurring-transactions","scope":"tenant","group":"Finanzas","title":"Recurrentes","href":"/recurring-transactions","summary":"Programa movimientos repetitivos y confirma pagos al vencer.","flows":[
     ["Programar un recurrente","Selecciona Nuevo y completa el concepto, tipo, importe y frecuencia.","Indica la próxima fecha y guarda el movimiento recurrente."],
     ["Configurar tu primer gasto fijo","En la guía inicial, escribe un concepto como Arriendo y usa Siguiente campo para revisar el tipo y el importe.","Indica la frecuencia y el próximo vencimiento, elige una categoría y guarda. Puedes agregar la cuenta o billetera."],
-    ["Confirmar un vencimiento","Abre el pago y revisa la fecha y el importe de la confirmación.","Registra el pago o vincula un movimiento existente. Al confirmar, la próxima fecha avanza."],
-    ["Configurar recordatorios","Abre Ajustes, Perfil y Notificaciones.","Activa los correos de vencimiento y elige tu horario. Guarda las preferencias."]]},
+    ["Confirmar un gasto o ingreso","Usa el billete ámbar para un gasto o el verde para un ingreso. Se habilita para fechas del mes actual que ya llegaron.","Registra el valor y la fecha real del movimiento o vincula uno existente para evitar duplicados."],
+    ["Entender la próxima fecha quincenal","Al confirmar, el sistema suma 15 días al vencimiento programado, aunque la fecha real del movimiento sea distinta.","Si recibiste el ingreso antes, regístralo en Movimientos con la fecha real y vincúlalo cuando se habilite la confirmación."],
+    ["Configurar recordatorios","En Ajustes, Perfil, abre Notificaciones y elige cuándo recibir correo.","Los recordatorios son para gastos recurrentes activos. Se generan tres días antes y el día del vencimiento."]]},
   {"id":"categorias","module":"categories","scope":"tenant","group":"Finanzas","title":"Categorías","href":"/categories","summary":"Organiza tus ingresos y gastos con etiquetas.","flows":[
     ["Crear una categoría","Selecciona Nuevo, introduce el nombre y elige Ingreso o Gasto.","Configura el color y el estado. Guarda y selecciona la categoría en un movimiento compatible."],
     ["Mantener el catálogo","Busca la categoría por su nombre y abre la edición.","Actualiza sus datos o revisa las opciones disponibles para retirarla."]]},
@@ -60,13 +61,20 @@
   {"id":"videos","module":"admin-videos","scope":"super","group":"Administración global","title":"Videos del super admin","href":"/admin-videos","summary":"Consulta la biblioteca y comparte los videos que tienen enlace público.","flows":[
     ["Consultar la biblioteca","Abre Videos desde el menú de super admin y selecciona un recurso.","Reproduce el video desde la biblioteca."],
     ["Compartir un recurso","Usa el enlace para compartir que muestra la tarjeta del video.","Abre la página pública para comprobar cómo verá el recurso la persona destinataria."]]},
+  {"id":"blog","scope":"tenant","module":"blog","group":"Cuenta y ayuda","title":"Blog","href":"/blog","summary":"Explora artículos publicados, reacciona y participa con comentarios.","flows":[
+    ["Leer un artículo","Abre Blog desde el menú y selecciona un artículo de la lista.","Consulta el contenido, el autor, la fecha y las conversaciones asociadas."],
+    ["Reaccionar","Pulsa el icono de corazón al final del artículo.","Puedes volver a pulsarlo para retirar tu reacción."],
+    ["Comentar","Escribe tu opinión o pregunta y pulsa el icono de enviar.","Tu comentario aparece debajo del artículo. Evita compartir datos personales o financieros."]]},
+  {"id":"blog-admin","scope":"super","module":"blog","group":"Administración global","title":"Gestionar artículos del Blog","href":"/blog","summary":"Crea borradores, edita artículos y publícalos desde tu cuenta de superadmin.","flows":[
+    ["Crear un borrador","Abre Blog y pulsa Nuevo artículo. Completa el título, el resumen y el contenido.","Deja el estado en Borrador y pulsa Crear artículo para guardarlo."],
+    ["Publicar un artículo","Abre el borrador y pulsa el lápiz para editar. Selecciona Publicado.","Guarda los cambios. Si elegiste una fecha futura, los lectores lo verán desde esa fecha."]]},
   {"id":"perfil","group":"Cuenta y ayuda","title":"Ajustes y perfil","href":"/profile","summary":"Actualiza tus datos, cambia la contraseña y gestiona tu sesión.","flows":[
     ["Actualizar tus datos","Ve a Ajustes y selecciona Perfil. Revisa el nombre y el correo.","Guarda los datos y verifica el correo si la aplicación te lo solicita."],
     ["Cambiar la contraseña","En Perfil, escribe la contraseña actual y confirma la nueva.","Guarda el cambio. Para terminar la sesión, usa Cerrar sesión desde Ajustes o el menú de usuario."],
     ["Eliminar tu cuenta","Si decides eliminarla, abre la opción correspondiente en Perfil.","Lee la confirmación y proporciona tu contraseña para completar la eliminación."]]},
   {"id":"notificaciones","scope":"tenant","group":"Cuenta y ayuda","title":"Notificaciones y recordatorios por correo","href":"/profile#notificaciones","summary":"Controla los avisos y las preferencias de correo de tu cuenta.","flows":[
     ["Consultar la campana","Abre la campana y filtra las notificaciones por estado o prioridad.","Selecciona un aviso para abrir el flujo asociado o usa Marcar leídas."],
-    ["Activar recordatorios por correo","En Perfil, abre Notificaciones y activa el correo tres días antes, el día del pago o el resumen del lunes.","Elige la hora y la zona horaria. Guarda y revisa el correo asociado a tu cuenta."],
+    ["Activar recordatorios por correo","En Perfil, activa el correo tres días antes de un gasto recurrente, el día que vence o el resumen del lunes.","Elige la hora y la zona horaria y guarda. Las opciones de correo vienen desactivadas."],
     ["Ajustar alertas de presupuesto","En la misma sección, activa o desactiva las alertas de presupuesto.","Guarda la preferencia y consulta los avisos en la campana."]]},
   {"id":"ayuda","group":"Cuenta y ayuda","title":"Documentación y recorridos","href":"/documentacion","summary":"Busca instrucciones o abre la ayuda guiada disponible en la pantalla.","flows":[
     ["Buscar una guía","Abre Documentación desde el menú y busca un módulo o una tarea.","Selecciona una guía para reproducir su video, consultar los pasos o abrir el módulo."],

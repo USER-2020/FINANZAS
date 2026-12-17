@@ -15,7 +15,7 @@ class EnsureFirstRecordsComplete
 
         if ($pending !== []
             && $request->isMethodSafe()
-            && ! $request->routeIs('dashboard', 'first-records.close', 'documentation')
+            && ! $request->routeIs('dashboard', 'first-records.close', 'documentation', 'blog', 'blog.article')
             && ! $request->boolean('onboarding')
             && ! str_contains((string) $request->headers->get('referer'), 'onboarding=1')) {
             return redirect()->route('dashboard');

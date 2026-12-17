@@ -7,6 +7,7 @@ return [
         ['key' => 'users', 'label' => 'Usuarios', 'href' => '/users', 'icon' => 'Users'],
         ['key' => 'admin-videos', 'label' => 'Videos', 'href' => '/admin-videos', 'icon' => 'Clapperboard'],
         ['key' => 'module-access', 'label' => 'Accesos', 'href' => '/module-access', 'icon' => 'ShieldCheck'],
+        ['key' => 'blog', 'label' => 'Blog', 'href' => '/blog', 'icon' => 'Newspaper'],
     ],
     'tenant' => [
         ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/dashboard', 'icon' => 'LayoutDashboard'],
@@ -18,5 +19,6 @@ return [
         ['key' => 'reports', 'label' => 'Reportes', 'href' => '/reports', 'icon' => 'BarChart3'],
         ['key' => 'cash-counter', 'label' => 'Contar efectivo', 'href' => '/cash-counter', 'icon' => 'Banknote'],
         ['key' => 'departments', 'label' => 'Operación avanzada', 'href' => '/departments', 'icon' => 'Building2'],
+        ['key' => 'blog', 'label' => 'Blog', 'href' => '/blog', 'icon' => 'Newspaper'],
     ],
 ];

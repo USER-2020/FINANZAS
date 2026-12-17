@@ -1,7 +1,7 @@
 import { PropsWithChildren } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { BarChart3, Banknote, BookOpen, BriefcaseBusiness, Building2, ChevronUp, Clapperboard, FileScan, LayoutDashboard, LogOut, Menu, Package, Settings, ShieldCheck, UserCircle, Users, WalletCards, Warehouse, Target, PiggyBank, RefreshCw, Tags } from 'lucide-react';
+import { BarChart3, Banknote, BookOpen, BriefcaseBusiness, Building2, ChevronUp, Clapperboard, FileScan, LayoutDashboard, LogOut, Menu, Newspaper, Package, Settings, ShieldCheck, UserCircle, Users, WalletCards, Warehouse, Target, PiggyBank, RefreshCw, Tags } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Avatar, AvatarFallback } from '@/Components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
@@ -29,6 +29,7 @@ const iconMap = {
     PiggyBank,
     RefreshCw,
     Tags,
+    Newspaper,
 } as const;
 
 function SidebarContent({ user }: { user: User }) {
