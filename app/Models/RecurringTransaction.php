@@ -28,11 +28,12 @@ class RecurringTransaction extends Model
 
         $period = match ($this->frequency) {
             'Semanal' => $date->addWeek(),
+            'Quincenal' => $date->addDays(15),
             'Mensual' => $date->startOfMonth()->addMonth(),
             'Anual' => $date->startOfMonth()->addYear()->month($anchor->month),
         };
 
-        return $this->frequency === 'Semanal'
+        return in_array($this->frequency, ['Semanal', 'Quincenal'], true)
             ? $period
             : $period->day(min($anchor->day, $period->daysInMonth));
     }

@@ -20,7 +20,7 @@ export default function RecurringTransactions({ auth, recurringTransactions, cat
         { name: 'concept', label: 'Concepto', required: true },
         { name: 'type', label: 'Tipo', type: 'select', required: true, defaultValue: 'Gasto', options: ['Ingreso', 'Gasto'].map((value) => ({ label: value, value })) },
         { name: 'amount', label: 'Valor', type: 'number', required: true },
-        { name: 'frequency', label: 'Frecuencia', type: 'select', required: true, defaultValue: 'Mensual', options: ['Semanal', 'Mensual', 'Anual'].map((value) => ({ label: value, value })) },
+        { name: 'frequency', label: 'Frecuencia', type: 'select', required: true, defaultValue: 'Mensual', options: ['Semanal', 'Quincenal', 'Mensual', 'Anual'].map((value) => ({ label: value, value })) },
         { name: 'next_date', label: 'Próxima fecha', type: 'date', required: true },
         { name: 'category_id', label: 'Categoría', type: 'select', required: new URLSearchParams(window.location.search).get('onboarding') === '1', options: categories.map((item) => ({ label: item.name, value: String(item.id) })) },
         { name: 'account', label: 'Cuenta o medio de pago' },
