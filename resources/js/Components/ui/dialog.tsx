@@ -19,7 +19,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 const DialogContent = React.forwardRef<
     React.ElementRef<typeof DialogPrimitive.Content>,
     React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => {
+>(({ className, children, onPointerDownOutside, onFocusOutside, onInteractOutside, ...props }, ref) => {
     const [dragOffset, setDragOffset] = React.useState(0);
     const [expanded, setExpanded] = React.useState(false);
     const dragStartY = React.useRef<number | null>(null);
@@ -65,6 +65,20 @@ const DialogContent = React.forwardRef<
                     className,
                 )}
                 style={dragOffset ? { transform: `translateY(${dragOffset}px)` } : undefined}
+                onPointerDownOutside={(event) => {
+                    // Forms must not be dismissed by portalled controls such as
+                    // Select.Content. Close them through their explicit actions.
+                    event.preventDefault();
+                    onPointerDownOutside?.(event);
+                }}
+                onFocusOutside={(event) => {
+                    event.preventDefault();
+                    onFocusOutside?.(event);
+                }}
+                onInteractOutside={(event) => {
+                    event.preventDefault();
+                    onInteractOutside?.(event);
+                }}
                 {...props}
             >
                 <span
