@@ -8,6 +8,17 @@ const edit = target('button[aria-label="Editar"]');
 const notifications = target('button[aria-label="Abrir centro de notificaciones"]');
 const help = target('button[aria-label="Ver guía de este módulo"]');
 const prefs = target('#notificaciones');
+const confirmExpense = target('button[aria-label="Confirmar pago"]:enabled');
+const confirmIncome = target('button[aria-label="Confirmar ingreso"]:enabled');
+const demoArticle = '/blog/gastos-quincenales-demo';
+const reaction = target('main button:has(svg.lucide-heart)');
+const comment = target('main textarea[placeholder^="Comparte tu opinión"]');
+const sendComment = target('button[aria-label="Publicar comentario"]');
+const newArticle = button('Nuevo artículo');
+const articleTitle = target('input[placeholder="Título del artículo"]');
+const articleExcerpt = target('input[placeholder="Resumen breve"]');
+const articleContent = target('textarea[placeholder^="Escribe el contenido"]');
+const publicationStatus = target('main select:has(option[value="published"])');
 const shot = (focus, ...actions) => ({ focus, actions });
 const click = element => ({ click: element });
 const fill = (element, value) => ({ fill: element, value });
@@ -28,7 +39,7 @@ export const scenes = {
     ],
     dashboard: [
         scene('/dashboard', shot(target('main button[role="combobox"]')), shot(heading('Ingresos del periodo'))),
-        scene('/dashboard', shot(heading('Vencimientos')), scene('/recurring-transactions', shot(dialog, click(button('Confirmar pago'))))),
+        scene('/dashboard', shot(heading('Vencimientos')), scene('/recurring-transactions', shot(dialog, click(confirmExpense)))),
     ],
     movimientos: [
         scene('/financial-movements', ...openForm()),
@@ -48,14 +59,17 @@ export const scenes = {
         scene('/savings-goals', shot(dialog, click(edit)), shot(button('Guardar'))),
     ],
     recurrentes: [
-        scene('/recurring-transactions', ...openForm()),
+        scene('/recurring-transactions', shot(dialog, click(button('Nuevo'))),
+            shot({ selector: '[role="option"]', text: 'Quincenal' }, click({ selector: '[role="dialog"] [role="combobox"]', text: 'Mensual' }))),
         {
             ...scene('/recurring-transactions?create=1&onboarding=1',
                 shot(target('.first-record-popover')),
                 shot(target('.first-record-popover'), fill(target('[data-onboarding-field="concept"] input'), 'Arriendo'), click(button('Siguiente campo')))),
             profile: 'recurringOnboarding',
         },
-        scene('/recurring-transactions', ...openForm(button('Confirmar pago'))),
+        scene('/recurring-transactions', shot(confirmExpense), shot(dialog, click(confirmExpense))),
+        scene('/recurring-transactions', shot(dialog, click(confirmIncome)),
+            shot(target('tr:has(button[aria-label="Confirmar ingreso"]:disabled)'), click({ selector: '[role="dialog"] button[form="confirm-recurring"]', text: 'Confirmar' }))),
         scene('/profile#notificaciones', shot(prefs), shot(button('Guardar preferencias'))),
     ],
     categorias: [
@@ -95,6 +109,24 @@ export const scenes = {
         scene('/profile', shot(heading('Información de perfil')), shot(button('Guardar'))),
         scene('/profile', shot(heading('Seguridad')), shot(button('Ajustes'), click(button('Ajustes')))),
         scene('/profile', shot(button('Eliminar cuenta')), shot(dialog, click(button('Eliminar cuenta')))),
+    ],
+    blog: [
+        scene('/blog', shot(link('Organiza tus gastos quincenales')),
+            shot(heading('Organiza tus gastos quincenales'), click(link('Organiza tus gastos quincenales')))),
+        scene(demoArticle, shot(reaction), shot(target('main button:has(svg.lucide-heart.fill-current)'), click(reaction))),
+        scene(demoArticle,
+            shot(comment, fill(comment, 'Voy a organizar mis gastos por quincena.')),
+            shot({ selector: 'main p', text: 'Voy a organizar mis gastos por quincena.' }, click(sendComment))),
+    ],
+    'blog-admin': [
+        scene('/blog',
+            shot(articleContent, click(newArticle), fill(articleTitle, 'Planifica tu próximo mes'),
+                fill(articleExcerpt, 'Un calendario para organizar tus vencimientos.'),
+                fill(articleContent, 'Anota tus fechas de ingreso y revisa los gastos programados.')),
+            shot(heading('Planifica tu próximo mes'), click(button('Crear artículo')))),
+        scene('/blog/planifica-tu-proximo-mes',
+            shot(publicationStatus, click(target('button[aria-label="Editar artículo"]')), { select: publicationStatus, value: 'published' }),
+            shot({ selector: 'main p', text: 'Publicado ·' }, click(button('Guardar cambios')))),
     ],
     notificaciones: [
         scene('/dashboard', shot(notifications), shot(button('Marcar leídas'), click(notifications))),

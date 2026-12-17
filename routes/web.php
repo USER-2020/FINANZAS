@@ -21,6 +21,7 @@ use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\DriverTourController;
 use App\Http\Controllers\InvoiceScanController;
+use App\Http\Controllers\BlogController;
 use App\Models\FinancialMovement;
 use App\Models\InventoryItem;
 use App\Models\Purchase;
@@ -321,6 +322,13 @@ Route::get('/dashboard', function (Request $request) {
 })->middleware(['auth', 'active', 'menu', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'active', 'menu', 'onboarding'])->group(function () {
+    Route::get('blog', [BlogController::class, 'index'])->name('blog');
+    Route::get('blog/{article}', [BlogController::class, 'index'])->where('article', '[a-z0-9-]+')->name('blog.article');
+    Route::post('blog/articles', [BlogController::class, 'store'])->name('blog.articles.store');
+    Route::patch('blog/articles/{article}', [BlogController::class, 'update'])->name('blog.articles.update');
+    Route::delete('blog/articles/{article}', [BlogController::class, 'destroy'])->name('blog.articles.destroy');
+    Route::post('blog/articles/{article}/comments', [BlogController::class, 'comment'])->name('blog.articles.comments.store');
+    Route::post('blog/articles/{article}/reactions', [BlogController::class, 'react'])->name('blog.articles.reactions.store');
     Route::get('documentacion/{guide?}', DocumentationController::class)->name('documentation');
     Route::post('first-records/close', function (Request $request) {
         abort_if(FirstRecords::pending($request->user()) !== [], 422, 'Completa los registros iniciales para desbloquear la plataforma.');

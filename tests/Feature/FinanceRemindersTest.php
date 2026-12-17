@@ -20,7 +20,7 @@ class FinanceRemindersTest extends TestCase
 
     public function test_confirmation_advances_the_schedule_once_and_preserves_the_original_monthly_day(): void
     {
-        $this->travelTo(now()->parse('2027-02-28 15:00 UTC'));
+        $this->travelTo(now()->parse('2027-01-31 15:00 UTC'));
         $user = $this->tenantUser();
         $payment = $this->recurring($user, '2027-01-31');
         $data = ['due_date' => '2027-01-31', 'movement_date' => '2027-01-31', 'amount' => '152.50'];
@@ -32,9 +32,23 @@ class FinanceRemindersTest extends TestCase
         $this->assertDatabaseHas('financial_movements', ['user_id' => $user->id, 'amount' => '152.50', 'status' => 'Pagado']);
         $this->assertSame('2027-02-28', $payment->refresh()->next_date->toDateString());
 
+        $this->travelTo(now()->parse('2027-02-28 15:00 UTC'));
         $this->post($url, [...$data, 'due_date' => '2027-02-28', 'movement_date' => '2027-02-28'])->assertSessionHasNoErrors();
         $this->assertSame('2027-03-31', $payment->refresh()->next_date->toDateString());
         $this->assertDatabaseCount('recurring_confirmations', 2);
+    }
+
+    public function test_future_or_previous_month_vencimientos_cannot_be_confirmed(): void
+    {
+        $this->travelTo(now()->parse('2026-12-16 15:00 UTC'));
+        $user = $this->tenantUser();
+        $future = $this->recurring($user, '2027-01-05');
+
+        $this->actingAs($user)
+            ->post(route('recurring-transactions.confirm', $future), [
+                'due_date' => '2027-01-05', 'movement_date' => '2026-12-16', 'amount' => '150',
+            ])
+            ->assertSessionHasErrors('due_date');
     }
 
     public function test_confirmation_can_link_an_existing_movement_but_cannot_reuse_it_or_access_another_user(): void

@@ -22,7 +22,8 @@ class RecurringTransactionController extends Controller
     public function index(Request $request): Response
     {
         $this->ensureOperationalAccess($request);
-        $today = CarbonImmutable::today(FinancePreferences::for($request->user())['timezone'])->toDateString();
+        $todayDate = CarbonImmutable::today(FinancePreferences::for($request->user())['timezone']);
+        $today = $todayDate->toDateString();
         $canConfirm = FinancePreferences::canUse($request->user(), 'financial-movements');
         $recentMovements = $canConfirm
             ? $request->user()->financialMovements()->where('client_id', $this->currentClientId($request))
@@ -85,13 +86,21 @@ class RecurringTransactionController extends Controller
         $this->ensureOwnedByAuthenticatedUser($recurringTransaction, $request);
         abort_unless(FinancePreferences::canUse($request->user(), 'financial-movements'), 403);
 
-        $today = CarbonImmutable::today(FinancePreferences::for($request->user())['timezone'])->toDateString();
+        $todayDate = CarbonImmutable::today(FinancePreferences::for($request->user())['timezone']);
+        $today = $todayDate->toDateString();
         $data = $request->validate([
             'due_date' => ['required', 'date_format:Y-m-d'],
             'movement_id' => ['nullable', 'integer'],
             'amount' => ['required_without:movement_id', 'nullable', 'numeric', 'min:0', 'max:9999999999999.99'],
             'movement_date' => ['required_without:movement_id', 'nullable', 'date_format:Y-m-d', 'before_or_equal:'.$today],
         ]);
+
+        $dueDate = CarbonImmutable::createFromFormat('!Y-m-d', $data['due_date'], $todayDate->getTimezone());
+        if ($dueDate->format('Y-m') !== $todayDate->format('Y-m') || $dueDate->isAfter($todayDate)) {
+            throw ValidationException::withMessages([
+                'due_date' => 'Solo puedes confirmar vencimientos del mes actual que ya hayan llegado.',
+            ]);
+        }
 
         DB::transaction(function () use ($request, $recurringTransaction, $data, $today) {
             $recurring = RecurringTransaction::query()->forOwner($request->user())->lockForUpdate()->findOrFail($recurringTransaction->id);
