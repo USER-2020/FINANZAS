@@ -154,7 +154,7 @@ class RecurringTransactionController extends Controller
             'concept' => ['required', 'string', 'max:160'],
             'type' => ['required', 'in:Ingreso,Gasto'],
             'amount' => ['required', 'numeric', 'min:0'],
-            'frequency' => ['required', 'in:Semanal,Mensual,Anual'],
+            'frequency' => ['required', 'in:Semanal,Quincenal,Mensual,Anual'],
             'next_date' => ['required', 'date'],
             'account' => ['nullable', 'string', 'max:120'],
             'status' => ['required', 'in:Activo,Pausado'],
