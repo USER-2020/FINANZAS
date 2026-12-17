@@ -11,7 +11,7 @@ const SelectTrigger = React.forwardRef<
     React.ElementRef<typeof SelectPrimitive.Trigger>,
     React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
 >(({ className, children, ...props }, ref) => (
-    <SelectPrimitive.Trigger ref={ref} className={cn('flex h-10 w-full items-center justify-between rounded-md border border-input bg-white/5 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring', className)} {...props}>
+    <SelectPrimitive.Trigger ref={ref} className={cn('flex h-10 w-full items-center justify-between rounded-md border border-input bg-white/5 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring', className)} data-finanzas-select-trigger {...props}>
         {children}
         <SelectPrimitive.Icon asChild><ChevronDown className="h-4 w-4 opacity-60" /></SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
@@ -23,7 +23,7 @@ const SelectContent = React.forwardRef<
     React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
 >(({ className, children, ...props }, ref) => (
     <SelectPrimitive.Portal>
-        <SelectPrimitive.Content ref={ref} className={cn('z-50 overflow-hidden rounded-md border border-white/10 bg-[#0D0A0A] text-foreground shadow-xl', className)} {...props}>
+        <SelectPrimitive.Content ref={ref} className={cn('z-50 overflow-hidden rounded-md border border-white/10 bg-[#0D0A0A] text-foreground shadow-xl', className)} data-finanzas-select-content {...props}>
             <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
         </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
